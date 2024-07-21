@@ -13,6 +13,7 @@ class Post extends Model
 
     protected $fillable = [
         'contenido',
-        'publico'
+        'publico',
+        'usuario_id'
     ];
 }

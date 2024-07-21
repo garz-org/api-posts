@@ -15,6 +15,16 @@ use App\Http\Controllers\PostController;
 |
 */
 
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
+Route::get('/posts', [PostController::class, 'listar']);
+
+Route::get('/posts/{id}', [PostController::class, 'buscar']);
+
+Route::post('/posts', [PostController::class, 'alta']);
+
+Route::put('/posts/{id}', [PostController::class, 'modificar']);
+
+Route::patch('/posts/{id}', [PostController::class, 'semiModificar']);
+
+Route::delete('/posts/{id}', [PostController::class, 'baja']);
+
+Route::get('/posts/usuarios/{usuario_id}', [PostController::class, 'buscarPorUsuario']);

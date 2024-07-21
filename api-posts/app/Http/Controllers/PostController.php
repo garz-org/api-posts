@@ -3,83 +3,153 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Exists;
 
 class PostController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
+
+    public function postNoEncontrado($id){
+        $info = [
+            'mensaje' => 'Post no encontrado',
+            'status' => 404
+        ];
+        return $info;   
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
+    public function modificarBD($post){
+        $info = [
+            'mensaje' => $post,
+            'status' => 201
+        ];
+        return $info;
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
+    public function errorModificarBD($e){
+        $info = [
+            'mensaje' => 'Error al intentar modificar la BD',
+            'excepción' => $e,
+            'status' => 500
+        ];
+        return $info;
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Post  $post
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Post $post)
+    public function listar()
     {
-        //
+        $posts = Post::all();
+
+        if($posts->isEmpty()){
+            $info = [
+                'mensaje' => 'No hay posts que mostrar',
+                'status' => 200
+            ];
+            return response()->json($info, 200);
+        }
+        return response()->json($posts, 200);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Post  $post
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Post $post)
+    public function buscar($id)
     {
-        //
+        $post = Post::find($id);
+        if (!$post) {
+            $info = $this->postNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'post' => $post,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Post  $post
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Post $post)
+    public function buscarPorUsuario($usuario_id)
     {
-        //
+        $posts = Post::where('usuario_id', $usuario_id) -> get();
+        if (count($posts) < 1) {
+            $info = $this->postNoEncontrado($usuario_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'post' => $posts,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Post  $post
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Post $post)
+    public function alta(Request $request)
     {
-        //
+        try {
+            $post = Post::create([
+            'contenido' => $request->contenido,
+            'publico' => $request->publico,
+            'usuario_id' => $request->usuario_id
+            ]);
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
+        
+        $info = $this->modificarBD($post);
+        return response()->json($info, 201);
+    }
+
+    public function modificar(Request $request, $id)
+    {
+        $post = Post::find($id);
+        if (!$post) {
+            $info = $this->postNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        try {
+            $post->contenido = $request->contenido;
+            $post->publico = $request->publico;
+            $post->save();
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
+
+        $info = $this->modificarBD($post);
+        return response()->json($info, 201);
+    }
+
+    public function semiModificar(Request $request, $id)
+    {
+        $post = Post::find($id);
+        if (!$post) {
+            $info = $this->postNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        if ($request->has('contenido')) 
+            $post->contenido = $request->contenido;
+
+        if ($request->has('publico')) 
+            $post->publico = $request->publico;
+
+        $post->save();
+
+        $info = $this->modificarBD($post);
+        return response()->json($info, 201);
+    }
+
+    public function baja(Request $request, $id)
+    {
+        $post = Post::find($id);
+        if (!$post) {
+            $info = $this->postNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+        
+        $post->delete();
+        $info = [
+            'mensaje' => 'Post eliminado',
+            'status' => 201
+        ];
+        return response()->json($info, 201);
     }
 }
