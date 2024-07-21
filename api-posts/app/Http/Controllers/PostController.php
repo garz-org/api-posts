@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Post;
+use Exception;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
@@ -24,6 +25,15 @@ class PostController extends Controller
         return $info;
     }
 
+    public function errorModificarBD($e){
+        $info = [
+            'mensaje' => 'Error al intentar modificar la BD',
+            'excepción' => $e,
+            'status' => 500
+        ];
+        return $info;
+    }
+
     public function listar()
     {
         $posts = Post::all();
@@ -41,7 +51,6 @@ class PostController extends Controller
     public function buscar($id)
     {
         $post = Post::find($id);
-
         if (!$post) {
             $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
@@ -56,11 +65,16 @@ class PostController extends Controller
 
     public function alta(Request $request)
     {
-        $post = Post::create([
+        try {
+            $post = Post::create([
             'contenido' => $request->contenido,
             'publico' => $request->publico,
             'usuario_id' => $request->usuario_id
-        ]);
+            ]);
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
         
         $info = $this->modificarBD($post);
         return response()->json($info, 201);
@@ -69,15 +83,19 @@ class PostController extends Controller
     public function modificar(Request $request, $id)
     {
         $post = Post::find($id);
-
         if (!$post) {
             $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
         }
 
-        $post->contenido = $request->contenido;
-        $post->publico = $request->publico;
-        $post->save();
+        try {
+            $post->contenido = $request->contenido;
+            $post->publico = $request->publico;
+            $post->save();
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
 
         $info = $this->modificarBD($post);
         return response()->json($info, 201);
@@ -86,7 +104,6 @@ class PostController extends Controller
     public function semiModificar(Request $request, $id)
     {
         $post = Post::find($id);
-
         if (!$post) {
             $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
@@ -107,7 +124,6 @@ class PostController extends Controller
     public function baja(Request $request, $id)
     {
         $post = Post::find($id);
-
         if (!$post) {
             $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
