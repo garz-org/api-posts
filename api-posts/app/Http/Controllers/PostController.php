@@ -7,6 +7,23 @@ use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
+
+    public function postNoEncontrado($id){
+        $info = [
+            'mensaje' => 'Post no encontrado',
+            'status' => 404
+        ];
+        return $info;   
+    }
+
+    public function modificarBD($post){
+        $info = [
+            'mensaje' => $post,
+            'status' => 201
+        ];
+        return $info;
+    }
+
     public function listar()
     {
         $posts = Post::all();
@@ -26,10 +43,7 @@ class PostController extends Controller
         $post = Post::find($id);
 
         if (!$post) {
-            $info = [
-                'mensaje' => 'Post no encontrado',
-                'status' => 404
-            ];
+            $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
         }
 
@@ -48,10 +62,7 @@ class PostController extends Controller
             'usuario_id' => $request->usuario_id
         ]);
         
-        $info = [
-            'mensaje' => $post,
-            'status' => 201
-        ];
+        $info = $this->modificarBD($post);
         return response()->json($info, 201);
     }
 
@@ -60,10 +71,7 @@ class PostController extends Controller
         $post = Post::find($id);
 
         if (!$post) {
-            $info = [
-                'mensaje' => 'Post no encontrado',
-                'status' => 404
-            ];
+            $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
         }
 
@@ -71,10 +79,7 @@ class PostController extends Controller
         $post->publico = $request->publico;
         $post->save();
 
-        $info = [
-            'mensaje' => $post,
-            'status' => 201
-        ];
+        $info = $this->modificarBD($post);
         return response()->json($info, 201);
     }
 
@@ -83,10 +88,7 @@ class PostController extends Controller
         $post = Post::find($id);
 
         if (!$post) {
-            $info = [
-                'mensaje' => 'Post no encontrado',
-                'status' => 404
-            ];
+            $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
         }
 
@@ -98,10 +100,7 @@ class PostController extends Controller
 
         $post->save();
 
-        $info = [
-            'mensaje' => $post,
-            'status' => 201
-        ];
+        $info = $this->modificarBD($post);
         return response()->json($info, 201);
     }
 
@@ -110,10 +109,7 @@ class PostController extends Controller
         $post = Post::find($id);
 
         if (!$post) {
-            $info = [
-                'mensaje' => 'Post no encontrado',
-                'status' => 404
-            ];
+            $info = $this->postNoEncontrado($id);
             return response()->json($info, 404);
         }
         
