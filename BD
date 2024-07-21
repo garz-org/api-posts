@@ -1,0 +1,23 @@
+/*
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=laravel
+    DB_USERNAME=root
+    DB_PASSWORD=
+*/
+
+CREATE DATABASE laravel;
+USE laravel;
+
+/* 
+    datos de prueba para poder trabajar con los posts,
+    antes de insertar los datos hacer las migraciones:
+
+    php artisan migrate
+*/
+
+INSERT INTO usuarios (username, email) VALUES
+	('anna', 'anna@gmail.com'),
+    ('zoe', 'zoe@gmail.com'),
+    ('martin', 'martin@gmail.com');
