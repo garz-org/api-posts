@@ -33,12 +33,22 @@ class PostController extends Controller
 
     public function alta(Request $request)
     {
-        //
+        $post = Post::create([
+            'contenido' => $request->contenido,
+            'publico' => $request->publico,
+            'usuario_id' => $request->usuario_id
+        ]);
+        
+        $info = [
+            'mensaje' => $post,
+            'status' => 201
+        ];
+        return response()->json($info, 201);
     }
 
     public function modificar(Request $request)
     {
-        //
+        
     }
 
     public function semiModificar(Request $request)
