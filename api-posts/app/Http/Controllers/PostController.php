@@ -58,6 +58,21 @@ class PostController extends Controller
 
     public function baja(Request $request, $id)
     {
-        //
+        $post = Post::find($id);
+
+        if (!$post) {
+            $info = [
+                'mensaje' => 'Post no encontrado',
+                'status' => 404
+            ];
+            return response()->json($info, 404);
+        }
+        
+        $post->delete();
+        $info = [
+            'mensaje' => 'Post eliminado',
+            'status' => 201
+        ];
+        return response()->json($info, 201);
     }
 }
