@@ -55,14 +55,54 @@ class PostController extends Controller
         return response()->json($info, 201);
     }
 
-    public function modificar(Request $request)
+    public function modificar(Request $request, $id)
     {
-        
+        $post = Post::find($id);
+
+        if (!$post) {
+            $info = [
+                'mensaje' => 'Post no encontrado',
+                'status' => 404
+            ];
+            return response()->json($info, 404);
+        }
+
+        $post->contenido = $request->contenido;
+        $post->publico = $request->publico;
+        $post->save();
+
+        $info = [
+            'mensaje' => $post,
+            'status' => 201
+        ];
+        return response()->json($info, 201);
     }
 
-    public function semiModificar(Request $request)
+    public function semiModificar(Request $request, $id)
     {
-        //
+        $post = Post::find($id);
+
+        if (!$post) {
+            $info = [
+                'mensaje' => 'Post no encontrado',
+                'status' => 404
+            ];
+            return response()->json($info, 404);
+        }
+
+        if ($request->has('contenido')) 
+            $post->contenido = $request->contenido;
+
+        if ($request->has('publico')) 
+            $post->publico = $request->publico;
+
+        $post->save();
+
+        $info = [
+            'mensaje' => $post,
+            'status' => 201
+        ];
+        return response()->json($info, 201);
     }
 
     public function baja(Request $request, $id)

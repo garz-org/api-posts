@@ -23,6 +23,6 @@ Route::post('/posts', [PostController::class, 'alta']);
 
 Route::put('/posts/{id}', [PostController::class, 'modificar']);
 
-Route::patch('/posts/{id}', [PostController::class, 'semiModidicar']);
+Route::patch('/posts/{id}', [PostController::class, 'semiModificar']);
 
 Route::delete('/posts/{id}', [PostController::class, 'baja']);
