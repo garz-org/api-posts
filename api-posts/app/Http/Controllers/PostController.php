@@ -9,7 +9,16 @@ class PostController extends Controller
 {
     public function listar()
     {
-        //
+        $posts = Post::all();
+
+        if($posts->isEmpty()){
+            $info = [
+                'mensaje' => 'No hay posts que mostrar',
+                'status' => 200
+            ];
+            return response()->json($info, 200);
+        }
+        return response()->json($posts, 200);
     }
 
     public function buscar($id)
