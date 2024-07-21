@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Post;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rules\Exists;
 
 class PostController extends Controller
 {
@@ -58,6 +59,21 @@ class PostController extends Controller
 
         $info = [
             'post' => $post,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
+    }
+
+    public function buscarPorUsuario($usuario_id)
+    {
+        $posts = Post::where('usuario_id', $usuario_id) -> get();
+        if (count($posts) < 1) {
+            $info = $this->postNoEncontrado($usuario_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'post' => $posts,
             'status' => 200
         ];
         return response()->json($info, 200);

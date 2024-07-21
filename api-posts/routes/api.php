@@ -26,3 +26,5 @@ Route::put('/posts/{id}', [PostController::class, 'modificar']);
 Route::patch('/posts/{id}', [PostController::class, 'semiModificar']);
 
 Route::delete('/posts/{id}', [PostController::class, 'baja']);
+
+Route::get('/posts/usuarios/{usuario_id}', [PostController::class, 'buscarPorUsuario']);
