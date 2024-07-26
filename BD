@@ -10,11 +10,42 @@
 CREATE DATABASE laravel;
 USE laravel;
 
-/* 
-    datos de prueba para poder trabajar con los posts,
-    antes de insertar los datos hacer las migraciones:
+CREATE TABLE usuarios(
+	id int primary key auto_increment,
+	username varchar(15),
+    email varchar(50)
+);
 
-    php artisan migrate
+CREATE TABLE posts(
+	id int auto_increment,
+    contenido text(200),
+    publico boolean,
+    usuario_id int,
+    primary key (id, usuario_id), 
+    foreign key (usuario_id) references usuarios(id)
+);
+
+CREATE TABLE upvotes(
+	usuario_id int,
+    post_id int,
+	upvote boolean,
+    primary key (usuario_id, post_id), 
+    foreign key (usuario_id) references usuarios(id),
+    foreign key (post_id) references posts(id)
+);
+
+CREATE TABLE comentarios(
+	id int auto_increment,
+	usuario_id int,
+    post_id int,
+	contenido text(200),
+    primary key (id, usuario_id, post_id), 
+    foreign key (usuario_id) references usuarios(id),
+    foreign key (post_id) references posts(id)
+);
+
+/*
+    Usuarios de prueba
 */
 
 INSERT INTO usuarios (username, email) VALUES
