@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 
 class ComentarioController extends Controller
 {
-   
     public function comentarioNoEncontrado($id){
         $info = [
             'mensaje' => 'Comentario no encontrado',

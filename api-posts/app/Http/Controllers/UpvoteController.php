@@ -3,83 +3,162 @@
 namespace App\Http\Controllers;
 
 use App\Models\Upvote;
+use Exception;
 use Illuminate\Http\Request;
 
 class UpvoteController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
+    public function UpvoteNoEncontrado($id){
+        $info = [
+            'mensaje' => 'Upvote no encontrado',
+            'status' => 404
+        ];
+        return $info;   
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
+    public function modificarBD($Upvote){
+        $info = [
+            'mensaje' => $Upvote,
+            'status' => 201
+        ];
+        return $info;
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
+    public function errorModificarBD($e){
+        $info = [
+            'mensaje' => 'Error al intentar modificar la BD',
+            'excepción' => $e,
+            'status' => 500
+        ];
+        return $info;
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Upvote  $upvote
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Upvote $upvote)
+    public function listar()
     {
-        //
+        $upvotes = Upvote::all();
+
+        if($upvotes->isEmpty()){
+            $info = [
+                'mensaje' => 'No hay Upvotes que mostrar',
+                'status' => 200
+            ];
+            return response()->json($info, 200);
+        }
+        return response()->json($upvotes, 200);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Upvote  $upvote
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Upvote $upvote)
+    public function buscar($id)
     {
-        //
+        $upvote = Upvote::find($id);
+        if (!$upvote) {
+            $info = $this->upvoteNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'upvote' => $upvote,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Upvote  $upvote
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, Upvote $upvote)
+    public function buscarPorUsuario($usuario_id)
     {
-        //
+        $upvotes = Upvote::where('usuario_id', $usuario_id) -> get();
+        if (count($upvotes) < 1) {
+            $info = $this->upvoteNoEncontrado($usuario_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'Upvote' => $upvotes,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Upvote  $upvote
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Upvote $upvote)
+    public function buscarPorPost($post_id)
     {
-        //
+        $upvotes = Upvote::where('post_id', $post_id) -> get();
+        if (count($upvotes) < 1) {
+            $info = $this->upvoteNoEncontrado($post_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'Upvote' => $upvotes,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
+    }
+
+    public function alta(Request $request)
+    {
+        try {
+            $upvote = Upvote::create([
+            'upvote' => $request->upvote,
+            'usuario_id' => $request->usuario_id,
+            'post_id' => $request->post_id
+            ]);
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
+        
+        $info = $this->modificarBD($upvote);
+        return response()->json($info, 201);
+    }
+
+    public function modificar(Request $request, $id)
+    {
+        $upvote = Upvote::find($id);
+        if (!$upvote) {
+            $info = $this->upvoteNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        try {
+            $upvote->upvote = $request->upvote;
+            $upvote->save();
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
+
+        $info = $this->modificarBD($upvote);
+        return response()->json($info, 201);
+    }
+
+    public function semiModificar(Request $request, $id)
+    {
+        $upvote = Upvote::find($id);
+        if (!$upvote) {
+            $info = $this->upvoteNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        if ($request->has('contenido')) 
+            $upvote->upvote = $request->upvote;
+
+        $upvote->save();
+
+        $info = $this->modificarBD($upvote);
+        return response()->json($info, 201);
+    }
+
+    public function baja(Request $request, $id)
+    {
+        $upvote = Upvote::find($id);
+        if (!$upvote) {
+            $info = $this->upvoteNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+        
+        $upvote->delete();
+        $info = [
+            'mensaje' => 'Upvote eliminado',
+            'status' => 201
+        ];
+        return response()->json($info, 201);
     }
 }

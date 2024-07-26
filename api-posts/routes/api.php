@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ComentarioController;
+use App\Http\Controllers\UpvoteController;
 
 /*
 |--------------------------------------------------------------------------
@@ -46,3 +47,20 @@ Route::delete('/comentarios/{id}', [ComentarioController::class, 'baja']);
 Route::get('/comentarios/usuarios/{usuario_id}', [ComentarioController::class, 'buscarPorUsuario']);
 
 Route::get('/comentarios/posts/{post_id}', [ComentarioController::class, 'buscarPorPost']);
+
+
+Route::get('/upvotes', [UpvoteController::class, 'listar']);
+
+Route::get('/upvotes/{id}', [UpvoteController::class, 'buscar']);
+
+Route::post('/upvotes', [UpvoteController::class, 'alta']);
+
+Route::put('/upvotes/{id}', [UpvoteController::class, 'modificar']);
+
+Route::patch('/upvotes/{id}', [UpvoteController::class, 'semiModificar']);
+
+Route::delete('/upvotes/{id}', [UpvoteController::class, 'baja']);
+
+Route::get('/upvotes/usuarios/{usuario_id}', [UpvoteController::class, 'buscarPorUsuario']);
+
+Route::get('/upvotes/posts/{post_id}', [UpvoteController::class, 'buscarPorPost']);
