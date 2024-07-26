@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class UpvoteController extends Controller
 {
-    public function UpvoteNoEncontrado($id){
+    public function upvoteNoEncontrado($id){
         $info = [
             'mensaje' => 'Upvote no encontrado',
             'status' => 404
