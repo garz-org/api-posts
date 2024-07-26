@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
+use App\Http\Controllers\ComentarioController;
 
 /*
 |--------------------------------------------------------------------------
@@ -28,3 +29,20 @@ Route::patch('/posts/{id}', [PostController::class, 'semiModificar']);
 Route::delete('/posts/{id}', [PostController::class, 'baja']);
 
 Route::get('/posts/usuarios/{usuario_id}', [PostController::class, 'buscarPorUsuario']);
+
+
+Route::get('/comentarios', [ComentarioController::class, 'listar']);
+
+Route::get('/comentarios/{id}', [ComentarioController::class, 'buscar']);
+
+Route::post('/comentarios', [ComentarioController::class, 'alta']);
+
+Route::put('/comentarios/{id}', [ComentarioController::class, 'modificar']);
+
+Route::patch('/comentarios/{id}', [ComentarioController::class, 'semiModificar']);
+
+Route::delete('/comentarios/{id}', [ComentarioController::class, 'baja']);
+
+Route::get('/comentarios/usuarios/{usuario_id}', [ComentarioController::class, 'buscarPorUsuario']);
+
+Route::get('/comentarios/posts/{post_id}', [ComentarioController::class, 'buscarPorPost']);
