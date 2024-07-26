@@ -8,4 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Interaccion extends Model
 {
     use HasFactory;
+    
+    protected $table ='interacciones';
+
+    protected $fillable = [
+        'usuario_id',
+        'post_id',
+    ];
+
+    public $timestamps = false;
 }
