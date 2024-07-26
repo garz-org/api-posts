@@ -15,4 +15,6 @@ class Usuario extends Model
         'username',
         'email'
     ];
+
+    public $timestamps = false;
 }

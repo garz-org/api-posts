@@ -16,4 +16,6 @@ class Post extends Model
         'publico',
         'usuario_id'
     ];
+
+    public $timestamps = false;
 }
