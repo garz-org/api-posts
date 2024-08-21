@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class UpvoteController extends Controller
 {
-    public function upvoteNoEncontrado($id){
+    public function upvoteNoEncontrado(){
         $info = [
             'mensaje' => 'Upvote no encontrado',
             'status' => 404
@@ -16,9 +16,9 @@ class UpvoteController extends Controller
         return $info;   
     }
 
-    public function modificarBD($Upvote){
+    public function modificarBD($upvote){
         $info = [
-            'mensaje' => $Upvote,
+            'mensaje' => $upvote,
             'status' => 201
         ];
         return $info;
@@ -51,7 +51,7 @@ class UpvoteController extends Controller
     {
         $upvote = Upvote::find($id);
         if (!$upvote) {
-            $info = $this->upvoteNoEncontrado($id);
+            $info = $this->upvoteNoEncontrado();
             return response()->json($info, 404);
         }
 
@@ -66,7 +66,7 @@ class UpvoteController extends Controller
     {
         $upvotes = Upvote::where('usuario_id', $usuario_id) -> get();
         if (count($upvotes) < 1) {
-            $info = $this->upvoteNoEncontrado($usuario_id);
+            $info = $this->upvoteNoEncontrado();
             return response()->json($info, 404);
         }
 
@@ -81,7 +81,7 @@ class UpvoteController extends Controller
     {
         $upvotes = Upvote::where('post_id', $post_id) -> get();
         if (count($upvotes) < 1) {
-            $info = $this->upvoteNoEncontrado($post_id);
+            $info = $this->upvoteNoEncontrado();
             return response()->json($info, 404);
         }
 
@@ -109,11 +109,11 @@ class UpvoteController extends Controller
         return response()->json($info, 201);
     }
 
-    public function modificar(Request $request, $id)
+    public function modificar(Request $request, $usuario_id, $post_id)
     {
-        $upvote = Upvote::find($id);
+        $upvote = Upvote::find($usuario_id, $post_id);
         if (!$upvote) {
-            $info = $this->upvoteNoEncontrado($id);
+            $info = $this->upvoteNoEncontrado();
             return response()->json($info, 404);
         }
 
@@ -133,7 +133,7 @@ class UpvoteController extends Controller
     {
         $upvote = Upvote::find($id);
         if (!$upvote) {
-            $info = $this->upvoteNoEncontrado($id);
+            $info = $this->upvoteNoEncontrado();
             return response()->json($info, 404);
         }
 
@@ -150,7 +150,7 @@ class UpvoteController extends Controller
     {
         $upvote = Upvote::find($id);
         if (!$upvote) {
-            $info = $this->upvoteNoEncontrado($id);
+            $info = $this->upvoteNoEncontrado();
             return response()->json($info, 404);
         }
         

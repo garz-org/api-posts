@@ -16,6 +16,4 @@ class Comentario extends Model
         'post_id',
         'contenido'
     ];
-
-    public $timestamps = false;
 }

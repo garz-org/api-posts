@@ -16,6 +16,4 @@ class Upvote extends Model
         'post_id',
         'upvote'
     ];
-
-    public $timestamps = false;
 }

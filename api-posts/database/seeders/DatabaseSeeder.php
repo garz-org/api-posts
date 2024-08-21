@@ -13,6 +13,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        // \App\Models\User::factory(10)->create();
+        \App\Models\Post::factory(10)->create();
+        \App\Models\Post::factory(1)->create([
+            "id" => 5000,
+            "deleted_at" => null
+        ]);
+        \App\Models\Post::factory(1)->create([
+            "id" => 5001,
+            "deleted_at" => null
+        ]);
     }
 }
