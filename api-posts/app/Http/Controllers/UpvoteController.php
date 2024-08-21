@@ -47,6 +47,7 @@ class UpvoteController extends Controller
         return response()->json($upvotes, 200);
     }
 
+    /*
     public function buscar($id)
     {
         $upvote = Upvote::find($id);
@@ -61,6 +62,7 @@ class UpvoteController extends Controller
         ];
         return response()->json($info, 200);
     }
+    */
 
     public function buscarPorUsuario($usuario_id)
     {
@@ -71,7 +73,7 @@ class UpvoteController extends Controller
         }
 
         $info = [
-            'Upvote' => $upvotes,
+            'upvote' => $upvotes,
             'status' => 200
         ];
         return response()->json($info, 200);
@@ -109,6 +111,7 @@ class UpvoteController extends Controller
         return response()->json($info, 201);
     }
 
+    /*
     public function modificar(Request $request, $usuario_id, $post_id)
     {
         $upvote = Upvote::find($usuario_id, $post_id);
@@ -161,4 +164,5 @@ class UpvoteController extends Controller
         ];
         return response()->json($info, 201);
     }
+    */
 }

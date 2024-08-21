@@ -32,5 +32,17 @@ class DatabaseSeeder extends Seeder
             "id" => 5001,
             "deleted_at" => null
         ]);
+
+        \App\Models\Upvote::factory(10)->create();
+        \App\Models\Upvote::factory(1)->create([
+            "usuario_id" => 1,
+            "post_id" => 1,
+            "deleted_at" => null
+        ]);
+        \App\Models\Upvote::factory(1)->create([
+            "usuario_id" => 2,
+            "post_id" => 2,
+            "deleted_at" => null
+        ]);
     }
 }
