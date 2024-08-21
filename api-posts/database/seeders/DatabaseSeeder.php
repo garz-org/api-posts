@@ -22,5 +22,15 @@ class DatabaseSeeder extends Seeder
             "id" => 5001,
             "deleted_at" => null
         ]);
+
+        \App\Models\Comentario::factory(10)->create();
+        \App\Models\Comentario::factory(1)->create([
+            "id" => 5000,
+            "deleted_at" => null
+        ]);
+        \App\Models\Comentario::factory(1)->create([
+            "id" => 5001,
+            "deleted_at" => null
+        ]);
     }
 }
