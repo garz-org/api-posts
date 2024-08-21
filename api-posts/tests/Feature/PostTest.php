@@ -52,4 +52,34 @@ class PostTest extends TestCase
             'status'
         ]);
     }
+
+    public function test_CrearUnPost()
+    {
+        $parametros = [
+            "contenido" => "test de post",
+            "publico" => 0,
+            "usuario_id" => 1
+        ];
+
+        $response = $this->post('/api/posts/', $parametros);
+        $response->assertStatus(201);
+        $response->assertJsonStructure([
+            'mensaje' => [
+                'id',
+                'contenido',
+                'publico',
+                'usuario_id',
+                'created_at',
+                'updated_at',
+            ],
+            'status'
+        ]);
+
+
+        $this->assertDatabaseHas('posts', [
+            "contenido" => "test de post",
+            "publico" => 0,
+            "usuario_id" => 1
+        ]);
+    }
 }
