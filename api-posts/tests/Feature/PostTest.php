@@ -82,4 +82,28 @@ class PostTest extends TestCase
             "usuario_id" => 1
         ]);
     }
+
+    public function test_EliminarUnPost()
+    {
+        $response = $this->delete('/api/posts/5001');
+        $response->assertStatus(201);
+        $response->assertJsonStructure([
+            'mensaje',
+            'status'
+        ]);
+        $this->assertDatabaseMissing('posts', [
+            "id" => "5001",
+            "deleted_at" => null,
+        ]);
+    }
+
+    public function test_EliminarUnPostQueNoExiste()
+    {
+        $response = $this->delete('/api/posts/999999');
+        $response->assertStatus(404);
+        $response->assertJsonStructure([
+            'mensaje',
+            'status'
+        ]);
+    }
 }
