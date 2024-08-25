@@ -3,8 +3,9 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
-use App\Models\Post;
+use App\Models\Publicacion;
+use App\Models\Persona;
+use App\Models\Comentario;
 
 class ComentarioFactory extends Factory
 {
@@ -16,9 +17,9 @@ class ComentarioFactory extends Factory
     public function definition()
     {
         return [
-            'contenido' => Str::random(20),
-            'post_id' => Post::all()->random()->id,
-            'usuario_id' => random_int(1, 3)
+            'publicacion_id' => Publicacion::all()->random()->id,
+            'persona_id' => Persona::all()->random()->id,
+            'contenido' => $this->faker->sentence,
         ];
     }
 }

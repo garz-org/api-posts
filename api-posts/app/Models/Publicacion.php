@@ -6,16 +6,16 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Post extends Model
+class Publicacion extends Model
 {
-    use HasFactory;
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
-    protected $table ='posts';
+    protected $table = 'publicaciones';
 
     protected $fillable = [
+        'persona_id',
         'contenido',
-        'publico',
-        'usuario_id'
+        'url',
+        'tipo',
     ];
 }

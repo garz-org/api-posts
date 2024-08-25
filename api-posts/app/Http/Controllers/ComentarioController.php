@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comentario;
-use Exception;
 use Illuminate\Http\Request;
+use Exception;
+use App\Http\Requests\StoreComentarioRequest;
+use App\Http\Requests\UpdateComentarioRequest;
 
 class ComentarioController extends Controller
 {
@@ -62,11 +64,11 @@ class ComentarioController extends Controller
         return response()->json($info, 200);
     }
 
-    public function buscarPorUsuario($usuario_id)
+    public function buscarPorPersona($persona_id)
     {
-        $comentarios = Comentario::where('usuario_id', $usuario_id) -> get();
+        $comentarios = Comentario::where('persona_id', $persona_id) -> get();
         if (count($comentarios) < 1) {
-            $info = $this->comentarioNoEncontrado($usuario_id);
+            $info = $this->comentarioNoEncontrado($persona_id);
             return response()->json($info, 404);
         }
 
@@ -77,11 +79,26 @@ class ComentarioController extends Controller
         return response()->json($info, 200);
     }
 
-    public function buscarPorPost($post_id)
+    public function buscarPorPublicacion($publicacion_id)
     {
-        $comentarios = Comentario::where('post_id', $post_id) -> get();
+        $comentarios = Comentario::where('publicacion_id', $publicacion_id) -> get();
         if (count($comentarios) < 1) {
-            $info = $this->comentarioNoEncontrado($post_id);
+            $info = $this->comentarioNoEncontrado($publicacion_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'comentario' => $comentarios,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
+    }
+
+    public function buscarPorComentario($comentario_id)
+    {
+        $comentarios = Comentario::where('comentario_id', $comentario_id) -> get();
+        if (count($comentarios) < 1) {
+            $info = $this->comentarioNoEncontrado($comentario_id);
             return response()->json($info, 404);
         }
 
@@ -96,9 +113,10 @@ class ComentarioController extends Controller
     {
         try {
             $comentario = Comentario::create([
-            'contenido' => $request->contenido,
-            'usuario_id' => $request->usuario_id,
-            'post_id' => $request->post_id
+            'publicacion_id' => $request->publicacion_id,
+            'persona_id' => $request->persona_id,
+            'comentario_id' => $request->persona_id,
+            'contenido' => $request->contenido
             ]);
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
@@ -118,6 +136,9 @@ class ComentarioController extends Controller
         }
 
         try {
+            $comentario->publicacion_id = $request->publicacion_id;
+            $comentario->persona_id = $request->persona_id;
+            $comentario->comentario_id = $request->comentario_id;
             $comentario->contenido = $request->contenido;
             $comentario->save();
         } catch (Exception $e) {
@@ -137,6 +158,15 @@ class ComentarioController extends Controller
             return response()->json($info, 404);
         }
 
+        if ($request->has('publicacion_id')) 
+            $comentario->publicacion_id = $request->publicacion_id;
+
+        if ($request->has('persona_id')) 
+            $comentario->persona_id = $request->persona_id;
+
+        if ($request->has('comentario_id')) 
+            $comentario->comentario_id = $request->comentario_id;
+
         if ($request->has('contenido')) 
             $comentario->contenido = $request->contenido;
 
@@ -148,7 +178,7 @@ class ComentarioController extends Controller
 
     public function baja(Request $request, $id)
     {
-        $comentario = Comentario::find($id);
+        $comentario = comentario::find($id);
         if (!$comentario) {
             $info = $this->comentarioNoEncontrado($id);
             return response()->json($info, 404);

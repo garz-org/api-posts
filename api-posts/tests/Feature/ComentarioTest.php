@@ -15,8 +15,9 @@ class ComentarioTest extends TestCase
         $response->assertJsonStructure([
             '*' => [
                 'id',
-                'usuario_id',
-                'post_id',
+                'publicacion_id',
+                'persona_id',
+                'comentario_id',
                 'contenido',
                 'created_at',
                 'updated_at',
@@ -32,14 +33,57 @@ class ComentarioTest extends TestCase
         $response->assertJsonStructure([
             'comentario' => [
                 'id',
-                'usuario_id',
-                'post_id',
+                'publicacion_id',
+                'persona_id',
+                'comentario_id',
                 'contenido',
                 'created_at',
                 'updated_at',
-                'deleted_at',
+                'deleted_at'
             ],
             'status'
+        ]);
+    }
+
+    public function test_BuscarComentariosPorPublicacion()
+    {
+        $response = $this->get('/api/comentarios/publicaciones/5000');
+        $response->assertStatus(200);
+        $response->assertJsonStructure([
+            'status',
+            'comentario' => [
+                '*' => [
+                    'id',
+                    'publicacion_id',
+                    'persona_id',
+                    'comentario_id',
+                    'contenido',
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
+                ]
+            ]
+        ]);
+    }
+
+    public function test_BuscarComentariosPorPersona()
+    {
+        $response = $this->get('/api/comentarios/personas/5000');
+        $response->assertStatus(200);
+        $response->assertJsonStructure([
+            'status',
+            'comentario' => [
+                '*' => [
+                    'id',
+                    'publicacion_id',
+                    'persona_id',
+                    'comentario_id',
+                    'contenido',
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
+                ]
+            ]
         ]);
     }
 
@@ -53,12 +97,33 @@ class ComentarioTest extends TestCase
         ]);
     }
 
+    public function test_BuscarComentariosDeUnaPersonaQueNoExiste()
+    {
+        $response = $this->get('/api/comentarios/personas/999999');
+        $response->assertStatus(404);
+        $response->assertJsonStructure([
+            'mensaje',
+            'status'
+        ]);
+    }
+
+    public function test_BuscarComentariosDeUnaPublicacionQueNoExiste()
+    {
+        $response = $this->get('/api/comentarios/publicaciones/999999');
+        $response->assertStatus(404);
+        $response->assertJsonStructure([
+            'mensaje',
+            'status'
+        ]);
+    }
+
     public function test_CrearUnComentario()
     {
         $parametros = [
-            "usuario_id" => 1,
-            "post_id" => 1,
-            "contenido" => "test de comentario",
+            "persona_id" => 5000,
+            "publicacion_id" => 5000,
+            "comentario_id" => 5000,
+            "contenido" => "Comentario de prueba"
         ];
 
         $response = $this->post('/api/comentarios/', $parametros);
@@ -66,8 +131,9 @@ class ComentarioTest extends TestCase
         $response->assertJsonStructure([
             'mensaje' => [
                 'id',
-                'usuario_id',
-                'post_id',
+                'publicacion_id',
+                'persona_id',
+                'comentario_id',
                 'contenido',
                 'created_at',
                 'updated_at',
@@ -77,9 +143,10 @@ class ComentarioTest extends TestCase
 
 
         $this->assertDatabaseHas('comentarios', [
-            "usuario_id" => 1,
-            "post_id" => 1,
-            "contenido" => "test de comentario",
+            "persona_id" => 5000,
+            "publicacion_id" => 5000,
+            "comentario_id" => 5000,
+            "contenido" => "Comentario de prueba"
         ]);
     }
 
