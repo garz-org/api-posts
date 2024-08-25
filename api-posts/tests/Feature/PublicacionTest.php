@@ -45,9 +45,40 @@ class PublicacionTest extends TestCase
         ]);
     }
 
+    public function test_BuscarPublicacionesPorPersona()
+    {
+        $response = $this->get('/api/publicaciones/personas/5000');
+        $response->assertStatus(200);
+        $response->assertJsonStructure([
+            'status',
+            'publicacion' => [
+                '*' => [
+                    'id',
+                    'persona_id',
+                    'contenido',
+                    'url',
+                    'tipo',
+                    'created_at',
+                    'updated_at',
+                    'deleted_at'
+                ]
+            ]
+        ]);
+    }
+
     public function test_BuscarUnaPublicacionQueNoExiste()
     {
         $response = $this->get('/api/publicaciones/999999');
+        $response->assertStatus(404);
+        $response->assertJsonStructure([
+            'mensaje',
+            'status'
+        ]);
+    }
+
+    public function test_BuscarPublicacionesDeUnaPersonaQueNoExiste()
+    {
+        $response = $this->get('/api/publicaciones/personas/999999');
         $response->assertStatus(404);
         $response->assertJsonStructure([
             'mensaje',

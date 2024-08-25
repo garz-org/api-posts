@@ -3,84 +3,192 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comentario;
+use Illuminate\Http\Request;
+use Exception;
 use App\Http\Requests\StoreComentarioRequest;
 use App\Http\Requests\UpdateComentarioRequest;
 
 class ComentarioController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
+    public function comentarioNoEncontrado($id){
+        $info = [
+            'mensaje' => 'Comentario no encontrado',
+            'status' => 404
+        ];
+        return $info;   
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
+    public function modificarBD($comentario){
+        $info = [
+            'mensaje' => $comentario,
+            'status' => 201
+        ];
+        return $info;
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreComentarioRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreComentarioRequest $request)
-    {
-        //
+    public function errorModificarBD($e){
+        $info = [
+            'mensaje' => 'Error al intentar modificar la BD',
+            'excepción' => $e,
+            'status' => 500
+        ];
+        return $info;
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Comentario  $comentario
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Comentario $comentario)
+    public function listar()
     {
-        //
+        $comentarios = Comentario::all();
+
+        if($comentarios->isEmpty()){
+            $info = [
+                'mensaje' => 'No hay comentarios que mostrar',
+                'status' => 200
+            ];
+            return response()->json($info, 200);
+        }
+        return response()->json($comentarios, 200);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Comentario  $comentario
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Comentario $comentario)
+    public function buscar($id)
     {
-        //
+        $comentario = Comentario::find($id);
+        if (!$comentario) {
+            $info = $this->comentarioNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'comentario' => $comentario,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateComentarioRequest  $request
-     * @param  \App\Models\Comentario  $comentario
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateComentarioRequest $request, Comentario $comentario)
+    public function buscarPorPersona($persona_id)
     {
-        //
+        $comentarios = Comentario::where('persona_id', $persona_id) -> get();
+        if (count($comentarios) < 1) {
+            $info = $this->comentarioNoEncontrado($persona_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'comentario' => $comentarios,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Comentario  $comentario
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Comentario $comentario)
+    public function buscarPorPublicacion($publicacion_id)
     {
-        //
+        $comentarios = Comentario::where('publicacion_id', $publicacion_id) -> get();
+        if (count($comentarios) < 1) {
+            $info = $this->comentarioNoEncontrado($publicacion_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'comentario' => $comentarios,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
+    }
+
+    public function buscarPorComentario($comentario_id)
+    {
+        $comentarios = Comentario::where('comentario_id', $comentario_id) -> get();
+        if (count($comentarios) < 1) {
+            $info = $this->comentarioNoEncontrado($comentario_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'comentario' => $comentarios,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
+    }
+
+    public function alta(Request $request)
+    {
+        try {
+            $comentario = Comentario::create([
+            'publicacion_id' => $request->publicacion_id,
+            'persona_id' => $request->persona_id,
+            'comentario_id' => $request->persona_id,
+            'contenido' => $request->contenido
+            ]);
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
+        
+        $info = $this->modificarBD($comentario);
+        return response()->json($info, 201);
+    }
+
+    public function modificar(Request $request, $id)
+    {
+        $comentario = Comentario::find($id);
+        if (!$comentario) {
+            $info = $this->comentarioNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        try {
+            $comentario->publicacion_id = $request->publicacion_id;
+            $comentario->persona_id = $request->persona_id;
+            $comentario->comentario_id = $request->comentario_id;
+            $comentario->contenido = $request->contenido;
+            $comentario->save();
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
+
+        $info = $this->modificarBD($comentario);
+        return response()->json($info, 201);
+    }
+
+    public function semiModificar(Request $request, $id)
+    {
+        $comentario = Comentario::find($id);
+        if (!$comentario) {
+            $info = $this->comentarioNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+
+        if ($request->has('publicacion_id')) 
+            $comentario->publicacion_id = $request->publicacion_id;
+
+        if ($request->has('persona_id')) 
+            $comentario->persona_id = $request->persona_id;
+
+        if ($request->has('comentario_id')) 
+            $comentario->comentario_id = $request->comentario_id;
+
+        if ($request->has('contenido')) 
+            $comentario->contenido = $request->contenido;
+
+        $comentario->save();
+
+        $info = $this->modificarBD($comentario);
+        return response()->json($info, 201);
+    }
+
+    public function baja(Request $request, $id)
+    {
+        $comentario = comentario::find($id);
+        if (!$comentario) {
+            $info = $this->comentarioNoEncontrado($id);
+            return response()->json($info, 404);
+        }
+        
+        $comentario->delete();
+        $info = [
+            'mensaje' => 'Comentario eliminado',
+            'status' => 201
+        ];
+        return response()->json($info, 201);
     }
 }

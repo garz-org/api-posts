@@ -14,7 +14,6 @@ Route::prefix('personas')->group(function () {
     Route::post('/', [PersonaController::class, 'alta']);
 
     Route::put('/{id}', [PersonaController::class, 'modificar']);
-
     Route::patch('/{id}', [PersonaController::class, 'semiModificar']);
 
     Route::delete('/{id}', [PersonaController::class, 'baja']);
@@ -23,38 +22,32 @@ Route::prefix('personas')->group(function () {
 Route::prefix('publicaciones')->group(function () {
     Route::get('/', [PublicacionController::class, 'listar']);
     Route::get('/{id}', [PublicacionController::class, 'buscar']);
+    Route::get('/personas/{persona_id}', [PublicacionController::class, 'buscarPorPersona']);
 
     Route::post('/', [PublicacionController::class, 'alta']);
 
     Route::put('/{id}', [PublicacionController::class, 'modificar']);
-
     Route::patch('/{id}', [PublicacionController::class, 'semiModificar']);
 
     Route::delete('/{id}', [PublicacionController::class, 'baja']);
+});
 
-    Route::get('/personas/{persona_id}', [PublicacionController::class, 'buscarPorPersona']);
+Route::prefix('comentarios')->group(function () {
+    Route::get('/', [ComentarioController::class, 'listar']);
+    Route::get('/{id}', [ComentarioController::class, 'buscar']);
+    Route::get('/personas/{persona_id}', [ComentarioController::class, 'buscarPorPersona']);
+    Route::get('/publicaciones/{publicacion_id}', [ComentarioController::class, 'buscarPorPublicacion']);
 
+    Route::post('/', [ComentarioController::class, 'alta']);
+
+    Route::put('/{id}', [ComentarioController::class, 'modificar']);
+    Route::patch('/{id}', [ComentarioController::class, 'semiModificar']);
+
+    Route::delete('/{id}', [ComentarioController::class, 'baja']);
 });
 
 
 /*
-Route::get('/comentarios', [ComentarioController::class, 'listar']);
-
-Route::get('/comentarios/{id}', [ComentarioController::class, 'buscar']);
-
-Route::post('/comentarios', [ComentarioController::class, 'alta']);
-
-Route::put('/comentarios/{id}', [ComentarioController::class, 'modificar']);
-
-Route::patch('/comentarios/{id}', [ComentarioController::class, 'semiModificar']);
-
-Route::delete('/comentarios/{id}', [ComentarioController::class, 'baja']);
-
-Route::get('/comentarios/usuarios/{usuario_id}', [ComentarioController::class, 'buscarPorUsuario']);
-
-Route::get('/comentario/{post_id}', [ComentarioController::class, 'buscarPorPost']);
-
-
 Route::get('/upvotes', [UpvoteController::class, 'listar']);
 
 Route::get('/upvotes/{id}', [UpvoteController::class, 'buscar']);
