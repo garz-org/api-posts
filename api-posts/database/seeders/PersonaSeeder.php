@@ -19,6 +19,7 @@ class PersonaSeeder extends Seeder
 
         foreach ($users as $user) {
             Persona::factory()->create([
+                'id' => $user->id,
                 'user_id' => $user->id,
             ]);
         }

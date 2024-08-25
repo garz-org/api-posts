@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             PersonaSeeder::class,
             PublicacionSeeder::class,
+            ComentarioSeeder::class,
+            InteractuaSeeder::class,
         ]);
     }
 }

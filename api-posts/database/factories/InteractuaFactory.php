@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Publicacion;
+use App\Models\Persona;
 
 class InteractuaFactory extends Factory
 {
@@ -14,7 +16,9 @@ class InteractuaFactory extends Factory
     public function definition()
     {
         return [
-            //
+            'publicacion_id' => Publicacion::all()->random()->id,
+            'persona_id' => Persona::all()->random()->id,
+            'like' => $this->faker->boolean,
         ];
     }
 }

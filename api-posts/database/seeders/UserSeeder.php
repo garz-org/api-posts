@@ -15,5 +15,13 @@ class UserSeeder extends Seeder
     public function run()
     {
         User::factory(10)->create();
+
+        User::factory(1)->create([
+            "id" => 5000,
+        ]);
+
+        User::factory(1)->create([
+            "id" => 5001,
+        ]);
     }
 }

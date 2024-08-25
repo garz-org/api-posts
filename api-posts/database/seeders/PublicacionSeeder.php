@@ -15,5 +15,15 @@ class PublicacionSeeder extends Seeder
     public function run()
     {
         Publicacion::factory(20)->create();
+
+        Publicacion::factory(1)->create([
+            "id" => 5000,
+            "persona_id" => 5000,
+        ]);
+
+        Publicacion::factory(1)->create([
+            "id" => 5001,
+            "persona_id" => 5001,
+        ]);
     }
 }
