@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use App\Models\Persona;
+use App\Models\User;
 
 class PersonaSeeder extends Seeder
 {
@@ -13,6 +15,12 @@ class PersonaSeeder extends Seeder
      */
     public function run()
     {
-        //
+        $users = User::all();
+
+        foreach ($users as $user) {
+            Persona::factory()->create([
+                'user_id' => $user->id,
+            ]);
+        }
     }
 }

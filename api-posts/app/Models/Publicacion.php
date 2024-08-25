@@ -8,4 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Publicacion extends Model
 {
     use HasFactory;
+
+    protected $table = 'publicaciones';
+
+    protected $fillable = [
+        'persona_id',
+        'contenido',
+        'url',
+        'tipo',
+    ];
 }

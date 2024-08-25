@@ -8,4 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Comentario extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'publicacion_id',
+        'persona_id',
+        'comentario_id',
+        'contenido',
+    ];
 }

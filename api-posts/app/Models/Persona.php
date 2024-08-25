@@ -8,4 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 class Persona extends Model
 {
     use HasFactory;
+
+    protected $fillable = [
+        'user_id',
+        'nombre',
+        'apellido',
+        'biografia',
+        'foto',
+        'publico'
+    ];
 }
