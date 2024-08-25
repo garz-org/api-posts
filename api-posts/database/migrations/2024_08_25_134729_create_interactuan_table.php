@@ -14,11 +14,13 @@ class CreateInteractuanTable extends Migration
     public function up()
     {
         Schema::create('interactuan', function (Blueprint $table) {
-        $table->foreignId('persona_id')->constrained('personas')->onDelete('cascade');
-        $table->foreignId('publicacion_id')->constrained('publicaciones')->onDelete('cascade');
-        $table->boolean('like');
-        $table->timestamps();
-        $table->primary(['persona_id', 'publicacion_id']);
+            $table->foreignId('persona_id')->constrained('personas')->onDelete('cascade');
+            $table->foreignId('publicacion_id')->constrained('publicaciones')->onDelete('cascade');
+            $table->boolean('like');
+            $table->timestamps();
+            $table->softDeletes();
+
+            $table->primary(['persona_id', 'publicacion_id']);  
         });
     }
 

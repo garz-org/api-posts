@@ -19,6 +19,7 @@ class CreatePublicacionesTable extends Migration
             $table->text('contenido');
             $table->string('url');
             $table->enum('tipo', ['Review', 'Receta', 'Evento']);
+            
             $table->timestamps();
             $table->softDeletes();
         });

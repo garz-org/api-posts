@@ -21,6 +21,7 @@ class CreatePersonasTable extends Migration
             $table->string('biografia')->nullable();
             $table->binary('foto')->nullable();
             $table->boolean('publico');
+            
             $table->timestamps();
             $table->softDeletes();
         });
