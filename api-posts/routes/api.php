@@ -17,6 +17,7 @@ use App\Http\Controllers\UpvoteController;
 |
 */
 
+/*
 Route::get('/posts', [PostController::class, 'listar']);
 
 Route::get('/posts/{id}', [PostController::class, 'buscar']);
@@ -64,3 +65,4 @@ Route::delete('/upvotes/{id}', [UpvoteController::class, 'baja']);
 Route::get('/upvotes/usuarios/{usuario_id}', [UpvoteController::class, 'buscarPorUsuario']);
 
 Route::get('/upvotes/posts/{post_id}', [UpvoteController::class, 'buscarPorPost']);
+*/
