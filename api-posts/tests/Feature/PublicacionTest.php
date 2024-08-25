@@ -6,18 +6,19 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
-class PostTest extends TestCase
+class PublicacionTest extends TestCase
 {
-    public function test_ListarPosts()
+    public function test_ListarPublicaciones()
     {
-        $response = $this->get('/api/posts');
+        $response = $this->get('/api/publicaciones');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             '*' => [
                 'id',
+                'persona_id',
                 'contenido',
-                'publico',
-                'usuario_id',
+                'url',
+                'tipo',
                 'created_at',
                 'updated_at',
                 'deleted_at'
@@ -25,27 +26,28 @@ class PostTest extends TestCase
         ]);
     }
 
-    public function test_BuscarUnPost()
+    public function test_BuscarUnaPublicacion()
     {
-        $response = $this->get('/api/posts/5000');
+        $response = $this->get('/api/publicaciones/5000');
         $response->assertStatus(200);
         $response->assertJsonStructure([
-            'post' => [
+            'publicacion' => [
                 'id',
+                'persona_id',
                 'contenido',
-                'publico',
-                'usuario_id',
+                'url',
+                'tipo',
                 'created_at',
                 'updated_at',
-                'deleted_at',
+                'deleted_at'
             ],
             'status'
         ]);
     }
 
-    public function test_BuscarUnPostQueNoExiste()
+    public function test_BuscarUnaPublicacionQueNoExiste()
     {
-        $response = $this->get('/api/posts/999999');
+        $response = $this->get('/api/publicaciones/999999');
         $response->assertStatus(404);
         $response->assertJsonStructure([
             'mensaje',
@@ -53,53 +55,56 @@ class PostTest extends TestCase
         ]);
     }
 
-    public function test_CrearUnPost()
+    public function test_CrearUnaPublicacion()
     {
         $parametros = [
-            "contenido" => "test de post",
-            "publico" => 0,
-            "usuario_id" => 1
+            "persona_id" => 5000,
+            "contenido" => "prueba",
+            "url" => "prueba.comi",
+            "tipo" => "Review"
         ];
 
-        $response = $this->post('/api/posts/', $parametros);
+        $response = $this->post('/api/publicaciones/', $parametros);
         $response->assertStatus(201);
         $response->assertJsonStructure([
             'mensaje' => [
                 'id',
+                'persona_id',
                 'contenido',
-                'publico',
-                'usuario_id',
+                'url',
+                'tipo',
                 'created_at',
-                'updated_at',
+                'updated_at'
             ],
             'status'
         ]);
 
 
-        $this->assertDatabaseHas('posts', [
-            "contenido" => "test de post",
-            "publico" => 0,
-            "usuario_id" => 1
+        $this->assertDatabaseHas('publicaciones', [
+            "persona_id" => 5000,
+            "contenido" => "prueba",
+            "url" => "prueba.comi",
+            "tipo" => "Review"
         ]);
     }
 
-    public function test_EliminarUnPost()
+    public function test_EliminarUnaPublicacion()
     {
-        $response = $this->delete('/api/posts/5001');
+        $response = $this->delete('/api/publicaciones/5001');
         $response->assertStatus(201);
         $response->assertJsonStructure([
             'mensaje',
             'status'
         ]);
-        $this->assertDatabaseMissing('posts', [
+        $this->assertDatabaseMissing('publicaciones', [
             "id" => "5001",
             "deleted_at" => null,
         ]);
     }
 
-    public function test_EliminarUnPostQueNoExiste()
+    public function test_EliminarUnaPublicacionQueNoExiste()
     {
-        $response = $this->delete('/api/posts/999999');
+        $response = $this->delete('/api/publicaciones/999999');
         $response->assertStatus(404);
         $response->assertJsonStructure([
             'mensaje',

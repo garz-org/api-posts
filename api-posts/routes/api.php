@@ -3,8 +3,22 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicacionController;
+use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\ComentarioController;
 use App\Http\Controllers\UpvoteController;
+
+Route::prefix('personas')->group(function () {
+    Route::get('/', [PersonaController::class, 'listar']);
+    Route::get('/{id}', [PersonaController::class, 'buscar']);
+
+    Route::post('/', [PersonaController::class, 'alta']);
+
+    Route::put('/{id}', [PersonaController::class, 'modificar']);
+
+    Route::patch('/{id}', [PersonaController::class, 'semiModificar']);
+
+    Route::delete('/{id}', [PersonaController::class, 'baja']);
+});
 
 Route::prefix('publicaciones')->group(function () {
     Route::get('/', [PublicacionController::class, 'listar']);
@@ -20,7 +34,8 @@ Route::prefix('publicaciones')->group(function () {
 
     Route::get('/personas/{persona_id}', [PublicacionController::class, 'buscarPorPersona']);
 
-    });
+});
+
 
 /*
 Route::get('/comentarios', [ComentarioController::class, 'listar']);
