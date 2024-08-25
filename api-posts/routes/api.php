@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PublicacionController;
 use App\Http\Controllers\PersonaController;
 use App\Http\Controllers\ComentarioController;
-use App\Http\Controllers\UpvoteController;
+use App\Http\Controllers\InteractuaController;
 
 Route::prefix('personas')->group(function () {
     Route::get('/', [PersonaController::class, 'listar']);
@@ -46,21 +46,10 @@ Route::prefix('comentarios')->group(function () {
     Route::delete('/{id}', [ComentarioController::class, 'baja']);
 });
 
+Route::prefix('interacciones')->group(function () {
+    Route::get('/', [InteractuaController::class, 'listar']);
+    Route::get('/personas/{persona_id}', [InteractuaController::class, 'buscarPorPersona']);
+    Route::get('/publicaciones/{publicacion_id}', [InteractuaController::class, 'buscarPorPublicacion']);
 
-/*
-Route::get('/upvotes', [UpvoteController::class, 'listar']);
-
-Route::get('/upvotes/{id}', [UpvoteController::class, 'buscar']);
-
-Route::post('/upvotes', [UpvoteController::class, 'alta']);
-
-Route::put('/upvotes/{id}', [UpvoteController::class, 'modificar']);
-
-Route::patch('/upvotes/{id}', [UpvoteController::class, 'semiModificar']);
-
-Route::delete('/upvotes/{id}', [UpvoteController::class, 'baja']);
-
-Route::get('/upvotes/usuarios/{usuario_id}', [UpvoteController::class, 'buscarPorUsuario']);
-
-Route::get('/upvote/{post_id}', [UpvoteController::class, 'buscarPorPost']);
-*/
+    Route::post('/', [InteractuaController::class, 'alta']);
+});

@@ -20,7 +20,7 @@ class CreateInteractuanTable extends Migration
             $table->timestamps();
             $table->softDeletes();
 
-            $table->primary(['persona_id', 'publicacion_id']);  
+            $table->primary(['persona_id', 'publicacion_id'])->unique();  
         });
     }
 

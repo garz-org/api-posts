@@ -2,85 +2,127 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
+use Exception;
 use App\Models\Interactua;
 use App\Http\Requests\StoreInteractuaRequest;
 use App\Http\Requests\UpdateInteractuaRequest;
 
 class InteractuaController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
-    {
-        //
+    public function interaccionNoEncontrada($id){
+        $info = [
+            'mensaje' => 'Interaccion no encontrada',
+            'status' => 404
+        ];
+        return $info;   
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
+    public function modificarBD($interaccion){
+        $info = [
+            'mensaje' => $interaccion,
+            'status' => 201
+        ];
+        return $info;
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \App\Http\Requests\StoreInteractuaRequest  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(StoreInteractuaRequest $request)
-    {
-        //
+    public function errorModificarBD($e){
+        $info = [
+            'mensaje' => 'Error al intentar modificar la BD',
+            'excepción' => $e,
+            'status' => 500
+        ];
+        return $info;
     }
 
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Interactua  $interactua
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Interactua $interactua)
+    public function listar()
     {
-        //
+        $interacciones = Interactua::all();
+
+        if($interacciones->isEmpty()){
+            $info = [
+                'mensaje' => 'No hay interacciones que mostrar',
+                'status' => 200
+            ];
+            return response()->json($info, 200);
+        }
+        return response()->json($interacciones, 200);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\Interactua  $interactua
-     * @return \Illuminate\Http\Response
-     */
-    public function edit(Interactua $interactua)
+    public function buscar($id)
     {
-        //
+        $interaccion = Interactua::find($id);
+        if (!$interaccion) {
+            $info = $this->interaccionNoEncontrada($id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'interaccion' => $interaccion,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \App\Http\Requests\UpdateInteractuaRequest  $request
-     * @param  \App\Models\Interactua  $interactua
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UpdateInteractuaRequest $request, Interactua $interactua)
+    public function buscarPorPersona($persona_id)
     {
-        //
+        $interacciones = Interactua::where('persona_id', $persona_id) -> get();
+        if (count($interacciones) < 1) {
+            $info = $this->interaccionNoEncontrada($persona_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'interaccion' => $interacciones,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
     }
 
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\Interactua  $interactua
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(Interactua $interactua)
+    public function buscarPorPublicacion($publicacion_id)
     {
-        //
+        $interacciones = Interactua::where('publicacion_id', $publicacion_id) -> get();
+        if (count($interacciones) < 1) {
+            $info = $this->interaccionNoEncontrada($publicacion_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'interaccion' => $interacciones,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
+    }
+
+    public function buscarPorinteraccion($interaccion_id)
+    {
+        $interacciones = Interactua::where('interaccion_id', $interaccion_id) -> get();
+        if (count($interacciones) < 1) {
+            $info = $this->interaccionNoEncontrada($interaccion_id);
+            return response()->json($info, 404);
+        }
+
+        $info = [
+            'interaccion' => $interacciones,
+            'status' => 200
+        ];
+        return response()->json($info, 200);
+    }
+
+    public function alta(Request $request)
+    {
+        try {
+            $interaccion = Interactua::create([
+            'persona_id' => $request->persona_id,
+            'publicacion_id' => $request->publicacion_id,
+            'like' => $request->like
+            ]);
+        } catch (Exception $e) {
+            $info = $this->errorModificarBD($e);
+            return response()->json($info, 500);
+        }
+        
+        $info = $this->modificarBD($interaccion);
+        return response()->json($info, 201);
     }
 }
