@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateInteractuasTable extends Migration
+class CreatePublicacionesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,14 @@ class CreateInteractuasTable extends Migration
      */
     public function up()
     {
-        Schema::create('interactuas', function (Blueprint $table) {
+        Schema::create('publicaciones', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('persona_id')->constrained('personas')->onDelete('cascade');
+            $table->text('contenido');
+            $table->string('url');
+            $table->enum('tipo', ['Review', 'Receta', 'Evento']);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -26,6 +31,6 @@ class CreateInteractuasTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('interactuas');
+        Schema::dropIfExists('publicaciones');
     }
 }
