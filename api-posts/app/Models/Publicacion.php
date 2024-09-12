@@ -18,4 +18,8 @@ class Publicacion extends Model
         'url',
         'tipo',
     ];
+
+    public function Evento() {
+        return $this->hasOne(Evento::class);
+    }
 }

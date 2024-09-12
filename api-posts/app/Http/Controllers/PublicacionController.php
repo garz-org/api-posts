@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Exception;
 use App\Models\Publicacion;
+use App\Models\Evento;
+use App\Models\Review;
 use App\Http\Requests\StorePublicacionRequest;
 use App\Http\Requests\UpdatePublicacionRequest;
 
@@ -88,15 +90,33 @@ class PublicacionController extends Controller
             'url' => $request->url,
             'tipo' => $request->tipo,
             ]);
+
+            if ($request->tipo === 'Review') {
+                $tipoPublicacion = Review::create([
+                    'publicacion_id' => $publicacion->id,
+                    'estrellas' => $request->estrellas,
+                    'ubicacion' => $request->ubicacion,
+                ]);
+            }
+    
+            if ($request->tipo === 'Evento') {
+                $tipoPublicacion = Evento::create([
+                    'publicacion_id' => $publicacion->id,
+                    'fecha_hora_inicio' => $request->fecha_hora_inicio,
+                    'fecha_hora_fin' => $request->fecha_hora_fin,
+                ]);
+            }
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
         }
         
         $info = $this->modificarBD($publicacion);
-        return response()->json($info, 201);
+        return response()->json([$info,$tipoPublicacion], 201);
     }
 
+    /*
+    
     public function modificar(Request $request, $id)
     {
         $publicacion = publicacion::find($id);
@@ -157,4 +177,5 @@ class PublicacionController extends Controller
         ];
         return response()->json($info, 201);
     }
+        */
 }
