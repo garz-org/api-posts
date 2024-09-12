@@ -12,15 +12,17 @@ use App\Http\Requests\UpdatePublicacionRequest;
 
 class PublicacionController extends Controller
 {
-    public function publicacionNoEncontrada($id){
+    public function publicacionNoEncontrada($id)
+    {
         $info = [
             'mensaje' => 'Publicacion no encontrada',
             'status' => 404
         ];
-        return $info;   
+        return $info;
     }
 
-    public function modificarBD($publicacion){
+    public function modificarBD($publicacion)
+    {
         $info = [
             'mensaje' => $publicacion,
             'status' => 201
@@ -28,7 +30,8 @@ class PublicacionController extends Controller
         return $info;
     }
 
-    public function errorModificarBD($e){
+    public function errorModificarBD($e)
+    {
         $info = [
             'mensaje' => 'Error al intentar modificar la BD',
             'excepción' => $e,
@@ -41,7 +44,7 @@ class PublicacionController extends Controller
     {
         $publicaciones = Publicacion::all();
 
-        if($publicaciones->isEmpty()){
+        if ($publicaciones->isEmpty()) {
             $info = [
                 'mensaje' => 'No hay publicaciones que mostrar',
                 'status' => 200
@@ -54,6 +57,8 @@ class PublicacionController extends Controller
     public function buscar($id)
     {
         $publicacion = Publicacion::find($id);
+        $publicacion_id = $publicacion->id;
+
         if (!$publicacion) {
             $info = $this->publicacionNoEncontrada($id);
             return response()->json($info, 404);
@@ -63,12 +68,23 @@ class PublicacionController extends Controller
             'publicacion' => $publicacion,
             'status' => 200
         ];
+
+        if ($publicacion->tipo === 'Evento') {
+            $tipoPublicacion = Evento::where('publicacion_id', $publicacion_id)->first();
+            return response()->json([$info,$tipoPublicacion], 200);
+        }
+
+        if ($publicacion->tipo === 'Review') {
+            $tipoPublicacion = Review::where('publicacion_id', $publicacion_id)->first();
+            return response()->json([$info,$tipoPublicacion], 200);
+        }
+
         return response()->json($info, 200);
     }
 
     public function buscarPorPersona($persona_id)
     {
-        $publicaciones = Publicacion::where('persona_id', $persona_id) -> get();
+        $publicaciones = Publicacion::where('persona_id', $persona_id)->get();
         if (count($publicaciones) < 1) {
             $info = $this->publicacionNoEncontrada($persona_id);
             return response()->json($info, 404);
@@ -85,10 +101,10 @@ class PublicacionController extends Controller
     {
         try {
             $publicacion = Publicacion::create([
-            'persona_id' => $request->persona_id,
-            'contenido' => $request->contenido,
-            'url' => $request->url,
-            'tipo' => $request->tipo,
+                'persona_id' => $request->persona_id,
+                'contenido' => $request->contenido,
+                'url' => $request->url,
+                'tipo' => $request->tipo,
             ]);
 
             if ($request->tipo === 'Review') {
@@ -98,7 +114,7 @@ class PublicacionController extends Controller
                     'ubicacion' => $request->ubicacion,
                 ]);
             }
-    
+
             if ($request->tipo === 'Evento') {
                 $tipoPublicacion = Evento::create([
                     'publicacion_id' => $publicacion->id,
@@ -110,16 +126,14 @@ class PublicacionController extends Controller
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
         }
-        
-        $info = $this->modificarBD($publicacion);
-        return response()->json([$info,$tipoPublicacion], 201);
-    }
 
-    /*
+        $info = $this->modificarBD($publicacion);
+        return response()->json([$info, $tipoPublicacion], 201);
+    }
     
     public function modificar(Request $request, $id)
     {
-        $publicacion = publicacion::find($id);
+        $publicacion = Publicacion::find($id);
         if (!$publicacion) {
             $info = $this->publicacionNoEncontrada($id);
             return response()->json($info, 404);
@@ -129,16 +143,38 @@ class PublicacionController extends Controller
             $publicacion->contenido = $request->contenido;
             $publicacion->url = $request->url;
             $publicacion->tipo = $request->tipo;
+
+            $info = $this->modificarBD($publicacion);
+
+            $publicacion_id = $publicacion->id;
+
+            if ($publicacion->tipo === 'Evento') {
+                $evento = Evento::where('publicacion_id', $publicacion_id)->first();
+                $evento->fecha_hora_inicio = $request->fecha_hora_inicio;
+                $evento->fecha_hora_fin = $request->fecha_hora_fin;
+
+                $evento->save();
+                return response()->json([$info,$evento], 200);
+            }
+    
+            if ($publicacion->tipo === 'Review') {
+                $review = Review::where('publicacion_id', $publicacion_id)->first();
+                $review->estrellas = $request->estrellas;
+                $review->ubicacion = $request->ubicacion;
+
+                $review->save();
+                return response()->json([$info,$review], 200);
+            }
+
             $publicacion->save();
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
-        }
-
-        $info = $this->modificarBD($publicacion);
+        }  
         return response()->json($info, 201);
     }
 
+    /*
     public function semiModificar(Request $request, $id)
     {
         $publicacion = Publicacion::find($id);
