@@ -212,5 +212,4 @@ class PublicacionController extends Controller
         ];
         return response()->json($info, 201);
     }
-        */
 }
