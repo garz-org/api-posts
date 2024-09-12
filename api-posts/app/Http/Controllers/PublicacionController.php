@@ -139,20 +139,20 @@ class PublicacionController extends Controller
             return response()->json($info, 404);
         }
 
+        $publicacion_id = $publicacion->id;
+
         try {
             $publicacion->contenido = $request->contenido;
             $publicacion->url = $request->url;
-            $publicacion->tipo = $request->tipo;
 
             $info = $this->modificarBD($publicacion);
-
-            $publicacion_id = $publicacion->id;
 
             if ($publicacion->tipo === 'Evento') {
                 $evento = Evento::where('publicacion_id', $publicacion_id)->first();
                 $evento->fecha_hora_inicio = $request->fecha_hora_inicio;
                 $evento->fecha_hora_fin = $request->fecha_hora_fin;
 
+                $publicacion->save();
                 $evento->save();
                 return response()->json([$info,$evento], 200);
             }
@@ -162,10 +162,10 @@ class PublicacionController extends Controller
                 $review->estrellas = $request->estrellas;
                 $review->ubicacion = $request->ubicacion;
 
+                $publicacion->save();
                 $review->save();
                 return response()->json([$info,$review], 200);
             }
-
             $publicacion->save();
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
@@ -174,7 +174,6 @@ class PublicacionController extends Controller
         return response()->json($info, 201);
     }
 
-    /*
     public function semiModificar(Request $request, $id)
     {
         $publicacion = Publicacion::find($id);

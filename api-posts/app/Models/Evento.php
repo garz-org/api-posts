@@ -21,4 +21,6 @@ class Evento extends Model
     public function Publicacion() {
         return $this->belongsTo(Publicacion::class);
     }
+
+    protected $primaryKey = 'publicacion_id';
 }
