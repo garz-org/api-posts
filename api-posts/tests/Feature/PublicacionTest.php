@@ -28,7 +28,7 @@ class PublicacionTest extends TestCase
 
     public function test_BuscarUnaPublicacion()
     {
-        $response = $this->get('/api/publicaciones/5000');
+        $response = $this->get('/api/publicaciones/1');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'publicacion' => [
@@ -47,7 +47,7 @@ class PublicacionTest extends TestCase
 
     public function test_BuscarPublicacionesPorPersona()
     {
-        $response = $this->get('/api/publicaciones/personas/5000');
+        $response = $this->get('/api/publicaciones/personas/1');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'status',
@@ -89,10 +89,12 @@ class PublicacionTest extends TestCase
     public function test_CrearUnaPublicacion()
     {
         $parametros = [
-            "persona_id" => 5000,
+            "persona_id" => 1,
             "contenido" => "prueba",
             "url" => "prueba.comi",
-            "tipo" => "Review"
+            "tipo" => "Review",
+            "estrellas" => "2",
+            "ubicacion"=> "lugar de prueba"
         ];
 
         $response = $this->post('/api/publicaciones/', $parametros);
@@ -112,7 +114,7 @@ class PublicacionTest extends TestCase
 
 
         $this->assertDatabaseHas('publicaciones', [
-            "persona_id" => 5000,
+            "persona_id" => 1,
             "contenido" => "prueba",
             "url" => "prueba.comi",
             "tipo" => "Review"

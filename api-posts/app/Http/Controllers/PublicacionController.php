@@ -57,12 +57,13 @@ class PublicacionController extends Controller
     public function buscar($id)
     {
         $publicacion = Publicacion::find($id);
-        $publicacion_id = $publicacion->id;
 
         if (!$publicacion) {
             $info = $this->publicacionNoEncontrada($id);
             return response()->json($info, 404);
         }
+
+        $publicacion_id = $publicacion->id;
 
         $info = [
             'publicacion' => $publicacion,
@@ -71,12 +72,12 @@ class PublicacionController extends Controller
 
         if ($publicacion->tipo === 'Evento') {
             $tipoPublicacion = Evento::where('publicacion_id', $publicacion_id)->first();
-            return response()->json([$info,$tipoPublicacion], 200);
+            return response()->json([$info, $tipoPublicacion], 200);
         }
 
         if ($publicacion->tipo === 'Review') {
             $tipoPublicacion = Review::where('publicacion_id', $publicacion_id)->first();
-            return response()->json([$info,$tipoPublicacion], 200);
+            return response()->json([$info, $tipoPublicacion], 200);
         }
 
         return response()->json($info, 200);
@@ -130,7 +131,8 @@ class PublicacionController extends Controller
         $info = $this->modificarBD($publicacion);
         return response()->json([$info, $tipoPublicacion], 201);
     }
-    
+
+
     public function modificar(Request $request, $id)
     {
         $publicacion = Publicacion::find($id);
@@ -154,9 +156,9 @@ class PublicacionController extends Controller
 
                 $publicacion->save();
                 $evento->save();
-                return response()->json([$info,$evento], 200);
+                return response()->json([$info, $evento], 200);
             }
-    
+
             if ($publicacion->tipo === 'Review') {
                 $review = Review::where('publicacion_id', $publicacion_id)->first();
                 $review->estrellas = $request->estrellas;
@@ -164,13 +166,13 @@ class PublicacionController extends Controller
 
                 $publicacion->save();
                 $review->save();
-                return response()->json([$info,$review], 200);
+                return response()->json([$info, $review], 200);
             }
             $publicacion->save();
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
-        }  
+        }
         return response()->json($info, 201);
     }
 
@@ -184,39 +186,39 @@ class PublicacionController extends Controller
 
         $publicacion_id = $publicacion->id;
 
-        if ($request->has('contenido')) 
+        if ($request->has('contenido'))
             $publicacion->contenido = $request->contenido;
 
-        if ($request->has('url')) 
+        if ($request->has('url'))
             $publicacion->url = $request->url;
 
         $publicacion->save();
         $info = $this->modificarBD($publicacion);
 
-        if ($publicacion->tipo === 'Evento'){
+        if ($publicacion->tipo === 'Evento') {
             $evento = Evento::where('publicacion_id', $publicacion_id)->first();
-            
+
             if ($request->has('fecha_hora_inicio'))
                 $evento->fecha_hora_inicio = $request->fecha_hora_inicio;
 
             if ($request->has('fecha_hora_fin'))
-                $evento->fecha_hora_fin = $request->fecha_hora_fin;  
+                $evento->fecha_hora_fin = $request->fecha_hora_fin;
 
             $evento->save();
-            return response()->json([$info,$evento], 200);
+            return response()->json([$info, $evento], 200);
         }
 
-        if ($publicacion->tipo === 'Review'){
+        if ($publicacion->tipo === 'Review') {
             $review = Review::where('publicacion_id', $publicacion_id)->first();
-            
+
             if ($request->has('estrellas'))
                 $review->estrellas = $request->estrellas;
 
             if ($request->has('ubicacion'))
-                $review->ubicacion = $request->ubicacion;  
+                $review->ubicacion = $request->ubicacion;
 
             $review->save();
-            return response()->json([$info,$review], 200);
+            return response()->json([$info, $review], 200);
         }
 
         return response()->json($info, 201);
@@ -229,7 +231,7 @@ class PublicacionController extends Controller
             $info = $this->publicacionNoEncontrada($id);
             return response()->json($info, 404);
         }
-        
+
         $publicacion_id = $publicacion->id;
 
         $publicacion->delete();
@@ -238,12 +240,12 @@ class PublicacionController extends Controller
             'status' => 201
         ];
 
-        if ($publicacion->tipo === 'Evento'){
+        if ($publicacion->tipo === 'Evento') {
             $evento = Evento::where('publicacion_id', $publicacion_id)->first();
             $evento->delete();
         }
 
-        if ($publicacion->tipo === 'Review'){
+        if ($publicacion->tipo === 'Review') {
             $review = Review::where('publicacion_id', $publicacion_id)->first();
             $review->delete();
         }

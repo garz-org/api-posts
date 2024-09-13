@@ -4,8 +4,7 @@ namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use App\Models\Publicacion;
-use App\Models\Persona;
-use App\Models\Comentario;
+use Illuminate\Support\Facades\DB;
 
 class ComentarioFactory extends Factory
 {
@@ -18,7 +17,7 @@ class ComentarioFactory extends Factory
     {
         return [
             'publicacion_id' => Publicacion::all()->random()->id,
-            'persona_id' => Persona::all()->random()->id,
+            'persona_id' => DB::table('persona')->random()->id,
             'contenido' => $this->faker->sentence,
         ];
     }

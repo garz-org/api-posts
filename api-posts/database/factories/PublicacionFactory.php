@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use App\Models\Persona;
+use Illuminate\Support\Facades\DB;
 
 class PublicacionFactory extends Factory
 {
@@ -15,10 +15,16 @@ class PublicacionFactory extends Factory
     public function definition()
     {
         return [
-            'persona_id' => Persona::all()->random()->id,
+            'persona_id' => DB::table('personas')->inRandomOrder()->value('id'),
             'contenido' => $this->faker->paragraphs(3, true),
             'url' => $this->faker->url,
-            'tipo' => $this->faker->randomElement(['Review', 'Receta', 'Evento']),
+            'tipo' => $tipo = $this->faker->randomElement(['Review', 'Receta', 'Evento']),
+
+            'estrellas' => $tipo === 'Review' ? $this->faker->numberBetween(1, 5) : null,
+            'ubicacion' => $tipo === 'Review' ? $this->faker->address : null,
+
+            'fecha_hora_inicio' => $tipo === 'Evento' ? $this->faker->dateTimeBetween('now', '+1 month') : null,
+            'fecha_hora_fin' => $tipo === 'Evento' ? $this->faker->dateTimeBetween('now', '+2 months') : null,
         ];
     }
 }
