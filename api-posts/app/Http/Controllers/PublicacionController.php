@@ -182,18 +182,43 @@ class PublicacionController extends Controller
             return response()->json($info, 404);
         }
 
+        $publicacion_id = $publicacion->id;
+
         if ($request->has('contenido')) 
             $publicacion->contenido = $request->contenido;
 
         if ($request->has('url')) 
             $publicacion->url = $request->url;
 
-        if ($request->has('tipo')) 
-            $publicacion->tipo = $request->tipo;
-
         $publicacion->save();
-
         $info = $this->modificarBD($publicacion);
+
+        if ($publicacion->tipo === 'Evento'){
+            $evento = Evento::where('publicacion_id', $publicacion_id)->first();
+            
+            if ($request->has('fecha_hora_inicio'))
+                $evento->fecha_hora_inicio = $request->fecha_hora_inicio;
+
+            if ($request->has('fecha_hora_fin'))
+                $evento->fecha_hora_fin = $request->fecha_hora_fin;  
+
+            $evento->save();
+            return response()->json([$info,$evento], 200);
+        }
+
+        if ($publicacion->tipo === 'Review'){
+            $review = Review::where('publicacion_id', $publicacion_id)->first();
+            
+            if ($request->has('estrellas'))
+                $review->estrellas = $request->estrellas;
+
+            if ($request->has('ubicacion'))
+                $review->ubicacion = $request->ubicacion;  
+
+            $review->save();
+            return response()->json([$info,$review], 200);
+        }
+
         return response()->json($info, 201);
     }
 
@@ -205,11 +230,24 @@ class PublicacionController extends Controller
             return response()->json($info, 404);
         }
         
+        $publicacion_id = $publicacion->id;
+
         $publicacion->delete();
         $info = [
             'mensaje' => 'Publicacion eliminada',
             'status' => 201
         ];
+
+        if ($publicacion->tipo === 'Evento'){
+            $evento = Evento::where('publicacion_id', $publicacion_id)->first();
+            $evento->delete();
+        }
+
+        if ($publicacion->tipo === 'Review'){
+            $review = Review::where('publicacion_id', $publicacion_id)->first();
+            $review->delete();
+        }
+
         return response()->json($info, 201);
     }
 }
