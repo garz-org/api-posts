@@ -26,4 +26,12 @@ class Publicacion extends Model
     public function Interactua() {
         return $this->hasMany(Interactua::class);
     }
+
+    public function Evento() {
+        return $this->hasMany(Evento::class);
+    }
+
+    public function Review() {
+        return $this->hasMany(Review::class);
+    }
 }
