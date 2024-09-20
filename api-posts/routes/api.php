@@ -48,8 +48,11 @@ Route::prefix('comentarios')->group(function () {
 
 Route::prefix('interacciones')->group(function () {
     Route::get('/', [InteractuaController::class, 'listar']);
+    Route::get('/{id}', [InteractuaController::class, 'buscar']);
     Route::get('/personas/{persona_id}', [InteractuaController::class, 'buscarPorPersona']);
     Route::get('/publicaciones/{publicacion_id}', [InteractuaController::class, 'buscarPorPublicacion']);
 
     Route::post('/', [InteractuaController::class, 'alta']);
+
+    Route::delete('/{id}', [InteractuaController::class, 'baja']);
 });

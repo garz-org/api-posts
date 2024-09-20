@@ -10,12 +10,13 @@ class Persona extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = [
-        'user_id',
-        'nombre',
-        'apellido',
-        'biografia',
-        'foto',
-        'publico'
-    ];
+    protected $table = 'personas';
+
+    public function Publicacion() {
+        return $this->hasMany(Publicacion::class);
+    }
+
+    public function Interactua() {
+        return $this->hasMany(Interactua::class);
+    }
 }

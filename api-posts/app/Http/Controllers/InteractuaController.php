@@ -39,13 +39,6 @@ class InteractuaController extends Controller
     {
         $interacciones = Interactua::all();
 
-        if($interacciones->isEmpty()){
-            $info = [
-                'mensaje' => 'No hay interacciones que mostrar',
-                'status' => 200
-            ];
-            return response()->json($info, 200);
-        }
         return response()->json($interacciones, 200);
     }
 
@@ -79,26 +72,11 @@ class InteractuaController extends Controller
         return response()->json($info, 200);
     }
 
-    public function buscarPorPublicacion($publicacion_id)
+    public function buscarPorPublicacion($interactua_id)
     {
-        $interacciones = Interactua::where('publicacion_id', $publicacion_id) -> get();
+        $interacciones = Interactua::where('publicacion_id', $interactua_id) -> get();
         if (count($interacciones) < 1) {
-            $info = $this->interaccionNoEncontrada($publicacion_id);
-            return response()->json($info, 404);
-        }
-
-        $info = [
-            'interaccion' => $interacciones,
-            'status' => 200
-        ];
-        return response()->json($info, 200);
-    }
-
-    public function buscarPorinteraccion($interaccion_id)
-    {
-        $interacciones = Interactua::where('interaccion_id', $interaccion_id) -> get();
-        if (count($interacciones) < 1) {
-            $info = $this->interaccionNoEncontrada($interaccion_id);
+            $info = $this->interaccionNoEncontrada($interactua_id);
             return response()->json($info, 404);
         }
 
@@ -123,6 +101,22 @@ class InteractuaController extends Controller
         }
         
         $info = $this->modificarBD($interaccion);
+        return response()->json($info, 201);
+    }
+
+    public function baja(Request $request, $id)
+    {
+        $interactua = Interactua::find($id);
+        if (!$interactua) {
+            $info = $this->interaccionNoEncontrada($id);
+            return response()->json($info, 404);
+        }
+        
+        $interactua->delete();
+        $info = [
+            'mensaje' => 'Interaccion eliminada',
+            'status' => 201
+        ];
         return response()->json($info, 201);
     }
 }
