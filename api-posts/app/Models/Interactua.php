@@ -17,4 +17,12 @@ class Interactua extends Model
         'publicacion_id',
         'like',
     ];
+
+    public function Persona() {
+        return $this->belongsTo(Persona::class);
+    }
+
+    public function Publicacion() {
+        return $this->belongsTo(Publicacion::class);
+    }
 }

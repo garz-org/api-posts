@@ -10,15 +10,17 @@ use App\Http\Requests\UpdatePublicacionRequest;
 
 class PublicacionController extends Controller
 {
-    public function publicacionNoEncontrada($id){
+    public function publicacionNoEncontrada($id)
+    {
         $info = [
             'mensaje' => 'Publicacion no encontrada',
             'status' => 404
         ];
-        return $info;   
+        return $info;
     }
 
-    public function modificarBD($publicacion){
+    public function modificarBD($publicacion)
+    {
         $info = [
             'mensaje' => $publicacion,
             'status' => 201
@@ -26,7 +28,8 @@ class PublicacionController extends Controller
         return $info;
     }
 
-    public function errorModificarBD($e){
+    public function errorModificarBD($e)
+    {
         $info = [
             'mensaje' => 'Error al intentar modificar la BD',
             'excepción' => $e,
@@ -39,7 +42,7 @@ class PublicacionController extends Controller
     {
         $publicaciones = Publicacion::all();
 
-        if($publicaciones->isEmpty()){
+        if ($publicaciones->isEmpty()) {
             $info = [
                 'mensaje' => 'No hay publicaciones que mostrar',
                 'status' => 200
@@ -66,7 +69,7 @@ class PublicacionController extends Controller
 
     public function buscarPorPersona($persona_id)
     {
-        $publicaciones = Publicacion::where('persona_id', $persona_id) -> get();
+        $publicaciones = Publicacion::where('persona_id', $persona_id)->get();
         if (count($publicaciones) < 1) {
             $info = $this->publicacionNoEncontrada($persona_id);
             return response()->json($info, 404);
@@ -83,16 +86,25 @@ class PublicacionController extends Controller
     {
         try {
             $publicacion = Publicacion::create([
-            'persona_id' => $request->persona_id,
-            'contenido' => $request->contenido,
-            'url' => $request->url,
-            'tipo' => $request->tipo,
+                'persona_id' => $request->persona_id,
+                'contenido' => $request->contenido,
+                'url' => $request->url,
+                'tipo' => $request->tipo,
             ]);
+
+            if ($request->tipo === 'Evento') {
+                return app(EventoController::class)->alta($publicacion, $request);
+            }
+
+            if ($request->tipo === 'Review') {
+                return app(ReviewController::class)->alta($publicacion, $request);
+            }
+
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
         }
-        
+
         $info = $this->modificarBD($publicacion);
         return response()->json($info, 201);
     }
@@ -127,13 +139,13 @@ class PublicacionController extends Controller
             return response()->json($info, 404);
         }
 
-        if ($request->has('contenido')) 
+        if ($request->has('contenido'))
             $publicacion->contenido = $request->contenido;
 
-        if ($request->has('url')) 
+        if ($request->has('url'))
             $publicacion->url = $request->url;
 
-        if ($request->has('tipo')) 
+        if ($request->has('tipo'))
             $publicacion->tipo = $request->tipo;
 
         $publicacion->save();
@@ -149,7 +161,7 @@ class PublicacionController extends Controller
             $info = $this->publicacionNoEncontrada($id);
             return response()->json($info, 404);
         }
-        
+
         $publicacion->delete();
         $info = [
             'mensaje' => 'Publicacion eliminada',

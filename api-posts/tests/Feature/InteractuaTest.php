@@ -14,6 +14,7 @@ class InteractuaTest extends TestCase
         $response->assertStatus(200);
         $response->assertJsonStructure([
             '*' => [
+                'id',
                 'persona_id',
                 'publicacion_id',
                 'like',
@@ -26,12 +27,13 @@ class InteractuaTest extends TestCase
 
     public function test_BuscarinteraccionesPorPersona()
     {
-        $response = $this->get('/api/interacciones/personas/5000');
+        $response = $this->get('/api/interacciones/personas/1');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'status',
             'interaccion' => [
                 '*' => [
+                    'id',
                     'persona_id',
                     'publicacion_id',
                     'like',
@@ -45,12 +47,13 @@ class InteractuaTest extends TestCase
 
     public function test_BuscarinteraccionesPorPublicacion()
     {
-        $response = $this->get('/api/interacciones/publicaciones/5000');
+        $response = $this->get('/api/interacciones/publicaciones/1');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'status',
             'interaccion' => [
                 '*' => [
+                    'id',
                     'persona_id',
                     'publicacion_id',
                     'like',
@@ -85,8 +88,8 @@ class InteractuaTest extends TestCase
     public function test_CrearUnaInteraccion()
     {
         $parametros = [
-            "persona_id" => 5001,
-            "publicacion_id" => 5000,
+            "persona_id" => 9,
+            "publicacion_id" => 1,
             "like" => 0,
         ];
 
@@ -105,8 +108,8 @@ class InteractuaTest extends TestCase
 
 
         $this->assertDatabaseHas('interactuan', [
-            "persona_id" => 5001,
-            "publicacion_id" => 5000,
+            "persona_id" => 9,
+            "publicacion_id" => 1,
             "like" => 0,
         ]);
     }

@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use App\Models\Comentario;
+use App\Models\Persona;
+use App\Models\Publicacion;
 
 class ComentarioSeeder extends Seeder
 {
@@ -16,23 +18,12 @@ class ComentarioSeeder extends Seeder
     {
         Comentario::factory(10)->create();
 
-        for ($i = 0; $i < 10; $i++) {
-            Comentario::factory(1)->create([
-                "comentario_id" => Comentario::all()->random()->id,
+        for ($i = 0; $i < 8; $i++) {
+            Comentario::factory()->create([
+                "comentario_id" => Comentario::inRandomOrder()->first()->id,
+                "persona_id" => Persona::inRandomOrder()->first()->id,
+                "publicacion_id" => Publicacion::inRandomOrder()->first()->id,
             ]);
         }
-
-        Comentario::factory(1)->create([
-            "id" => 5000,
-            "persona_id" => 5000,
-            "publicacion_id" => 5000,
-        ]);
-
-        Comentario::factory(1)->create([
-            "id" => 5001,
-            "persona_id" => 5001,
-            "publicacion_id" => 5001,
-            "comentario_id" => 5000
-        ]);
     }
 }

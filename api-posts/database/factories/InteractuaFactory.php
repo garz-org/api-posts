@@ -15,10 +15,14 @@ class InteractuaFactory extends Factory
      */
     public function definition()
     {
+        $publicacion = Publicacion::inRandomOrder()->first();
+        $persona = Persona::inRandomOrder()->first();
+
         return [
-            'publicacion_id' => Publicacion::all()->random()->id,
-            'persona_id' => Persona::all()->random()->id,
+            'publicacion_id' => $publicacion->id,
+            'persona_id' => $persona->id,
             'like' => $this->faker->boolean,
         ];
     }
 }
+

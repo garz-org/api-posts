@@ -18,4 +18,20 @@ class Publicacion extends Model
         'url',
         'tipo',
     ];
+
+    public function Persona() {
+        return $this->belongsTo(Persona::class);
+    }
+
+    public function Interactua() {
+        return $this->hasMany(Interactua::class);
+    }
+
+    public function Evento() {
+        return $this->hasMany(Evento::class);
+    }
+
+    public function Review() {
+        return $this->hasMany(Review::class);
+    }
 }

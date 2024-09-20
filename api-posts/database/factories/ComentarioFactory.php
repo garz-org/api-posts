@@ -3,23 +3,24 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use App\Models\Comentario;
 use App\Models\Publicacion;
 use App\Models\Persona;
-use App\Models\Comentario;
 
 class ComentarioFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array
-     */
+    protected $model = Comentario::class;
+
     public function definition()
     {
+        $publicacionId = Publicacion::inRandomOrder()->first()->id ?? null;
+        $personaId = Persona::inRandomOrder()->first()->id ?? null;
+
         return [
-            'publicacion_id' => Publicacion::all()->random()->id,
-            'persona_id' => Persona::all()->random()->id,
+            'publicacion_id' => $publicacionId,
+            'persona_id' => $personaId,
             'contenido' => $this->faker->sentence,
         ];
     }
 }
+
