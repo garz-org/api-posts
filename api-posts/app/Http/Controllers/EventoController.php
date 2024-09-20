@@ -73,7 +73,7 @@ class EventoController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Evento creado con éxito',
+            'mensaje' => 'Evento creado con éxito',
             'publicacion' => $publicacion,
         ], 201);
     }

@@ -73,7 +73,7 @@ class ReviewController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Review creada con éxito',
+            'mensaje' => 'Review creada con éxito',
             'publicacion' => $publicacion,
         ], 201);
     }

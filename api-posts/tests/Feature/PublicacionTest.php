@@ -28,7 +28,7 @@ class PublicacionTest extends TestCase
 
     public function test_BuscarUnaPublicacion()
     {
-        $response = $this->get('/api/publicaciones/5000');
+        $response = $this->get('/api/publicaciones/1');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'publicacion' => [
@@ -47,7 +47,7 @@ class PublicacionTest extends TestCase
 
     public function test_BuscarPublicacionesPorPersona()
     {
-        $response = $this->get('/api/publicaciones/personas/5000');
+        $response = $this->get('/api/publicaciones/personas/2');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'status',
@@ -89,37 +89,44 @@ class PublicacionTest extends TestCase
     public function test_CrearUnaReview()
     {
         $parametros = [
-            "persona_id" => 1,
+            "persona_id" => 2,
             "contenido" => "prueba",
-            "url" => "prueba.comi",
+            "url" => "prueba.com",
             "tipo" => "Review",
             "estrellas" => 5,
             "ubicacion" => "casa"
         ];
 
         $response = $this->post('/api/publicaciones/', $parametros);
+
         $response->assertStatus(201);
+
         $response->assertJsonStructure([
-            'mensaje' => [
+            'mensaje',
+            'publicacion' => [
                 'id',
                 'persona_id',
                 'contenido',
                 'url',
                 'tipo',
                 'created_at',
-                'updated_at'
+                'updated_at',
             ],
-            'status'
         ]);
 
-
         $this->assertDatabaseHas('publicaciones', [
-            "persona_id" => 1,
+            "persona_id" => 2,
             "contenido" => "prueba",
-            "url" => "prueba.comi",
+            "url" => "prueba.com",
             "tipo" => "Review",
-            "estrellas" => 5,
-            "ubicacion" => "casa"
+        ]);
+
+        $publicacionId = $response->json('publicacion.id');
+
+        $this->assertDatabaseHas('reviews', [
+            'publicacion_id' => $publicacionId,
+            'estrellas' => 5,
+            'ubicacion' => 'casa',
         ]);
     }
 
@@ -127,36 +134,43 @@ class PublicacionTest extends TestCase
     {
         $parametros = [
             "persona_id" => 1,
-            "contenido" => "prueba",
-            "url" => "prueba.comi",
+            "contenido" => "Este es un evento de prueba",
+            "url" => "prueba.com",
             "tipo" => "Evento",
-            "fecha_hora_inicio" => "2024-09-15 14:00:00",
-            "fecha_hora_fin" => "2024-09-17 14:00:00"
+            "fecha_hora_inicio" => now()->addDay(),
+            "fecha_hora_fin" => now()->addDays(2),
         ];
 
         $response = $this->post('/api/publicaciones/', $parametros);
+
         $response->assertStatus(201);
+
         $response->assertJsonStructure([
-            'mensaje' => [
+            'mensaje',
+            'publicacion' => [
                 'id',
                 'persona_id',
                 'contenido',
                 'url',
                 'tipo',
                 'created_at',
-                'updated_at'
+                'updated_at',
             ],
-            'status'
         ]);
-
 
         $this->assertDatabaseHas('publicaciones', [
             "persona_id" => 1,
-            "contenido" => "prueba",
-            "url" => "prueba.comi",
+            "contenido" => "Este es un evento de prueba",
+            "url" => "prueba.com",
             "tipo" => "Evento",
-            "fecha_hora_inicio" => "2024-09-15 14:00:00",
-            "fecha_hora_fin" => "2024-09-17 14:00:00"
+        ]);
+
+        $publicacionId = $response->json('publicacion.id');
+
+        $this->assertDatabaseHas('eventos', [
+            'publicacion_id' => $publicacionId,
+            'fecha_hora_inicio' => $parametros['fecha_hora_inicio'],
+            'fecha_hora_fin' => $parametros['fecha_hora_fin'],
         ]);
     }
 

@@ -28,7 +28,7 @@ class ComentarioTest extends TestCase
 
     public function test_BuscarUnComentario()
     {
-        $response = $this->get('/api/comentarios/5000');
+        $response = $this->get('/api/comentarios/1');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'comentario' => [
@@ -47,7 +47,7 @@ class ComentarioTest extends TestCase
 
     public function test_BuscarComentariosPorPublicacion()
     {
-        $response = $this->get('/api/comentarios/publicaciones/5000');
+        $response = $this->get('/api/comentarios/publicaciones/2');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'status',
@@ -68,7 +68,7 @@ class ComentarioTest extends TestCase
 
     public function test_BuscarComentariosPorPersona()
     {
-        $response = $this->get('/api/comentarios/personas/5000');
+        $response = $this->get('/api/comentarios/personas/1');
         $response->assertStatus(200);
         $response->assertJsonStructure([
             'status',
@@ -120,9 +120,9 @@ class ComentarioTest extends TestCase
     public function test_CrearUnComentario()
     {
         $parametros = [
-            "persona_id" => 5000,
-            "publicacion_id" => 5000,
-            "comentario_id" => 5000,
+            "persona_id" => 1,
+            "publicacion_id" => 1,
+            "comentario_id" => 1,
             "contenido" => "Comentario de prueba"
         ];
 
@@ -143,23 +143,23 @@ class ComentarioTest extends TestCase
 
 
         $this->assertDatabaseHas('comentarios', [
-            "persona_id" => 5000,
-            "publicacion_id" => 5000,
-            "comentario_id" => 5000,
+            "persona_id" => 1,
+            "publicacion_id" => 1,
+            "comentario_id" => 1,
             "contenido" => "Comentario de prueba"
         ]);
     }
 
     public function test_EliminarUnComentario()
     {
-        $response = $this->delete('/api/comentarios/5001');
+        $response = $this->delete('/api/comentarios/1');
         $response->assertStatus(201);
         $response->assertJsonStructure([
             'mensaje',
             'status'
         ]);
         $this->assertDatabaseMissing('comentarios', [
-            "id" => "5001",
+            "id" => "1",
             "deleted_at" => null,
         ]);
     }
