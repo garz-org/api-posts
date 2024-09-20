@@ -86,13 +86,15 @@ class PublicacionTest extends TestCase
         ]);
     }
 
-    public function test_CrearUnaPublicacion()
+    public function test_CrearUnaReview()
     {
         $parametros = [
-            "persona_id" => 5000,
+            "persona_id" => 1,
             "contenido" => "prueba",
             "url" => "prueba.comi",
-            "tipo" => "Review"
+            "tipo" => "Review",
+            "estrellas" => 5,
+            "ubicacion" => "casa"
         ];
 
         $response = $this->post('/api/publicaciones/', $parametros);
@@ -112,23 +114,62 @@ class PublicacionTest extends TestCase
 
 
         $this->assertDatabaseHas('publicaciones', [
-            "persona_id" => 5000,
+            "persona_id" => 1,
             "contenido" => "prueba",
             "url" => "prueba.comi",
-            "tipo" => "Review"
+            "tipo" => "Review",
+            "estrellas" => 5,
+            "ubicacion" => "casa"
+        ]);
+    }
+
+    public function test_CrearUnEvento()
+    {
+        $parametros = [
+            "persona_id" => 1,
+            "contenido" => "prueba",
+            "url" => "prueba.comi",
+            "tipo" => "Evento",
+            "fecha_hora_inicio" => "2024-09-15 14:00:00",
+            "fecha_hora_fin" => "2024-09-17 14:00:00"
+        ];
+
+        $response = $this->post('/api/publicaciones/', $parametros);
+        $response->assertStatus(201);
+        $response->assertJsonStructure([
+            'mensaje' => [
+                'id',
+                'persona_id',
+                'contenido',
+                'url',
+                'tipo',
+                'created_at',
+                'updated_at'
+            ],
+            'status'
+        ]);
+
+
+        $this->assertDatabaseHas('publicaciones', [
+            "persona_id" => 1,
+            "contenido" => "prueba",
+            "url" => "prueba.comi",
+            "tipo" => "Evento",
+            "fecha_hora_inicio" => "2024-09-15 14:00:00",
+            "fecha_hora_fin" => "2024-09-17 14:00:00"
         ]);
     }
 
     public function test_EliminarUnaPublicacion()
     {
-        $response = $this->delete('/api/publicaciones/5001');
+        $response = $this->delete('/api/publicaciones/1');
         $response->assertStatus(201);
         $response->assertJsonStructure([
             'mensaje',
             'status'
         ]);
         $this->assertDatabaseMissing('publicaciones', [
-            "id" => "5001",
+            "id" => "1",
             "deleted_at" => null,
         ]);
     }

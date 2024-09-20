@@ -14,17 +14,22 @@ class InteractuaSeeder extends Seeder
      */
     public function run()
     {
-        Interactua::factory(10)->create();
+        $interacciones = [
+            ['publicacion_id' => 1, 'persona_id' => 1, 'like' => 1],
+            ['publicacion_id' => 1, 'persona_id' => 2, 'like' => 0],
+            ['publicacion_id' => 2, 'persona_id' => 3, 'like' => 1],
+            ['publicacion_id' => 2, 'persona_id' => 4, 'like' => 1],
+            ['publicacion_id' => 3, 'persona_id' => 5, 'like' => 0],
+            ['publicacion_id' => 3, 'persona_id' => 6, 'like' => 1],
+            ['publicacion_id' => 4, 'persona_id' => 7, 'like' => 1],
+            ['publicacion_id' => 4, 'persona_id' => 8, 'like' => 0],
+            ['publicacion_id' => 5, 'persona_id' => 9, 'like' => 1],
+            ['publicacion_id' => 5, 'persona_id' => 10, 'like' => 1],
+        ];
 
-        Interactua::factory(1)->create([
-            "persona_id" => 5000,
-            "publicacion_id" => 5000,
-        ]);
-
-        Interactua::factory(1)->create([
-            "persona_id" => 5001,
-            "publicacion_id" => 5001,
-        ]);
-
+        foreach ($interacciones as $interaccion) {
+            Interactua::create($interaccion);
+        }
     }
 }
+
