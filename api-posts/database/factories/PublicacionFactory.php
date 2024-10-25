@@ -7,6 +7,7 @@ use App\Models\Persona;
 use App\Models\Publicacion;
 use App\Models\Evento;
 use App\Models\Review;
+use App\Models\Grupo;
 
 class PublicacionFactory extends Factory
 {
@@ -20,11 +21,13 @@ class PublicacionFactory extends Factory
     public function definition()
     {
         $personaId = Persona::inRandomOrder()->first()->id;
+        $grupoId = Grupo::inRandomOrder()->first()->id;
 
         $tipo = $this->faker->randomElement(['Review', 'Receta', 'Evento']);
 
         $publicacionData = [
             'persona_id' => $personaId,
+            'grupo_id' => $grupoId,
             'contenido' => $this->faker->paragraphs(3, true),
             'url' => $this->faker->url,
             'tipo' => $tipo,
