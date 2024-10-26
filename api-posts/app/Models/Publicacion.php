@@ -14,6 +14,7 @@ class Publicacion extends Model
 
     protected $fillable = [
         'persona_id',
+        'grupo_id',
         'contenido',
         'url',
         'tipo',
@@ -33,5 +34,9 @@ class Publicacion extends Model
 
     public function Review() {
         return $this->hasMany(Review::class);
+    }
+
+    public function Grupo() {
+        return $this->hasOne(Grupo::class);
     }
 }

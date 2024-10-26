@@ -40,17 +40,10 @@ class PublicacionController extends Controller
 
     public function listar()
     {
-        $publicaciones = Publicacion::all();
-
-        if ($publicaciones->isEmpty()) {
-            $info = [
-                'mensaje' => 'No hay publicaciones que mostrar',
-                'status' => 200
-            ];
-            return response()->json($info, 200);
-        }
+        $publicaciones = Publicacion::with('Persona')->get();
         return response()->json($publicaciones, 200);
     }
+
 
     public function buscar($id)
     {
@@ -87,6 +80,7 @@ class PublicacionController extends Controller
         try {
             $publicacion = Publicacion::create([
                 'persona_id' => $request->persona_id,
+                'grupo_id' => $request->grupo_id,
                 'contenido' => $request->contenido,
                 'url' => $request->url,
                 'tipo' => $request->tipo,
@@ -126,29 +120,6 @@ class PublicacionController extends Controller
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
         }
-
-        $info = $this->modificarBD($publicacion);
-        return response()->json($info, 201);
-    }
-
-    public function semiModificar(Request $request, $id)
-    {
-        $publicacion = Publicacion::find($id);
-        if (!$publicacion) {
-            $info = $this->publicacionNoEncontrada($id);
-            return response()->json($info, 404);
-        }
-
-        if ($request->has('contenido'))
-            $publicacion->contenido = $request->contenido;
-
-        if ($request->has('url'))
-            $publicacion->url = $request->url;
-
-        if ($request->has('tipo'))
-            $publicacion->tipo = $request->tipo;
-
-        $publicacion->save();
 
         $info = $this->modificarBD($publicacion);
         return response()->json($info, 201);
