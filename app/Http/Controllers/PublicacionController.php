@@ -7,6 +7,10 @@ use Exception;
 use App\Models\Publicacion;
 use App\Http\Requests\StorePublicacionRequest;
 use App\Http\Requests\UpdatePublicacionRequest;
+use App\Http\Controllers\ImagenController;
+use Illuminate\Support\Str;
+
+
 
 class PublicacionController extends Controller
 {
@@ -78,27 +82,35 @@ class PublicacionController extends Controller
     public function alta(Request $request)
     {
         try {
+            if ($request->hasFile('archivo')) {
+                $file = $request->file('archivo');
+                $fileExtension = $file->getClientOriginalExtension();
+                $fileName = Str::random(50) . "." . $fileExtension;
+                $destinationPath = 'imagenes';
+                $file->move($destinationPath, $fileName);
+            }
+    
             $publicacion = Publicacion::create([
                 'persona_id' => $request->persona_id,
                 'grupo_id' => $request->grupo_id,
+                'titulo' => $request->titulo,
                 'contenido' => $request->contenido,
-                'url' => $request->url,
+                'archivo' => $fileName,
                 'tipo' => $request->tipo,
             ]);
-
+    
             if ($request->tipo === 'Evento') {
                 return app(EventoController::class)->alta($publicacion, $request);
             }
-
             if ($request->tipo === 'Review') {
                 return app(ReviewController::class)->alta($publicacion, $request);
             }
-
+    
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
         }
-
+    
         $info = $this->modificarBD($publicacion);
         return response()->json($info, 201);
     }
@@ -112,9 +124,9 @@ class PublicacionController extends Controller
         }
 
         try {
+            $publicacion->titulo = $request->titulo;
             $publicacion->contenido = $request->contenido;
-            $publicacion->url = $request->url;
-            $publicacion->tipo = $request->tipo;
+            $publicacion->archivo = $request->archivo;
             $publicacion->save();
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
