@@ -82,13 +82,11 @@ class PublicacionController extends Controller
     public function alta(Request $request)
     {
         try {
-            if ($request->hasFile('archivo')) {
-                $file = $request->file('archivo');
-                $fileExtension = $file->getClientOriginalExtension();
-                $fileName = Str::random(50) . "." . $fileExtension;
-                $destinationPath = 'imagenes';
-                $file->move($destinationPath, $fileName);
-            }
+            $file = $request->file('archivo');
+            $fileExtension = $file->getClientOriginalExtension();
+            $fileName = Str::random(50) . "." . $fileExtension;
+            $destinationPath = 'imagenes';
+            $file->move($destinationPath, $fileName);
     
             $publicacion = Publicacion::create([
                 'persona_id' => $request->persona_id,
@@ -126,7 +124,6 @@ class PublicacionController extends Controller
         try {
             $publicacion->titulo = $request->titulo;
             $publicacion->contenido = $request->contenido;
-            $publicacion->archivo = $request->archivo;
             $publicacion->save();
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
