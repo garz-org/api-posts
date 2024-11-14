@@ -7,6 +7,10 @@ use Exception;
 use App\Models\Publicacion;
 use App\Http\Requests\StorePublicacionRequest;
 use App\Http\Requests\UpdatePublicacionRequest;
+use App\Http\Controllers\ImagenController;
+use Illuminate\Support\Str;
+
+
 
 class PublicacionController extends Controller
 {
@@ -40,9 +44,23 @@ class PublicacionController extends Controller
 
     public function listar()
     {
-        $publicaciones = Publicacion::with('Persona')->get();
-        return response()->json($publicaciones, 200);
+        $publicaciones = Publicacion::with(['persona', 'review', 'evento'])->get();
+
+        $publicaciones->each(function ($publicacion) {
+            if ($publicacion->tipo === 'Review') {
+                $publicacion->load('review');
+            } elseif ($publicacion->tipo === 'Evento') {
+                $publicacion->load('evento');
+            }
+        });
+
+        return response()->json($publicaciones, 200)
+            ->header('Access-Control-Allow-Origin', '*')
+            ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE')
+            ->header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
     }
+
+
 
 
     public function buscar($id)
@@ -78,18 +96,24 @@ class PublicacionController extends Controller
     public function alta(Request $request)
     {
         try {
+            $file = $request->file('archivo');
+            $fileExtension = $file->getClientOriginalExtension();
+            $fileName = Str::random(50) . "." . $fileExtension;
+            $destinationPath = 'imagenes';
+            $file->move($destinationPath, $fileName);
+
             $publicacion = Publicacion::create([
                 'persona_id' => $request->persona_id,
                 'grupo_id' => $request->grupo_id,
+                'titulo' => $request->titulo,
                 'contenido' => $request->contenido,
-                'url' => $request->url,
+                'archivo' => $fileName,
                 'tipo' => $request->tipo,
             ]);
 
             if ($request->tipo === 'Evento') {
                 return app(EventoController::class)->alta($publicacion, $request);
             }
-
             if ($request->tipo === 'Review') {
                 return app(ReviewController::class)->alta($publicacion, $request);
             }
@@ -112,9 +136,8 @@ class PublicacionController extends Controller
         }
 
         try {
+            $publicacion->titulo = $request->titulo;
             $publicacion->contenido = $request->contenido;
-            $publicacion->url = $request->url;
-            $publicacion->tipo = $request->tipo;
             $publicacion->save();
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);

@@ -80,11 +80,7 @@ class EventoController extends Controller
 
     public function modificar(Request $request, $id)
     {
-        $evento = Evento::find($id);
-        if (!$evento) {
-            $info = $this->eventoNoEncontrado($id);
-            return response()->json($info, 404);
-        }
+        $evento = Evento::findOrFail($id);
 
         try {
             $evento->fecha_hora_inicio = $request->fecha_hora_inicio;

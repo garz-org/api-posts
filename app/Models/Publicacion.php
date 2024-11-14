@@ -14,9 +14,9 @@ class Publicacion extends Model
 
     protected $fillable = [
         'persona_id',
-        'grupo_id',
+        'titulo',
         'contenido',
-        'url',
+        'archivo',
         'tipo',
     ];
 
