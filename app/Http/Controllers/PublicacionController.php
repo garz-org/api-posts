@@ -44,9 +44,23 @@ class PublicacionController extends Controller
 
     public function listar()
     {
-        $publicaciones = Publicacion::with('Persona')->get();
-        return response()->json($publicaciones, 200);
+        $publicaciones = Publicacion::with(['persona', 'review', 'evento'])->get();
+
+        $publicaciones->each(function ($publicacion) {
+            if ($publicacion->tipo === 'Review') {
+                $publicacion->load('review');
+            } elseif ($publicacion->tipo === 'Evento') {
+                $publicacion->load('evento');
+            }
+        });
+
+        return response()->json($publicaciones, 200)
+            ->header('Access-Control-Allow-Origin', '*')
+            ->header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE')
+            ->header('Access-Control-Allow-Headers', 'Content-Type, X-Requested-With');
     }
+
+
 
 
     public function buscar($id)
@@ -87,7 +101,7 @@ class PublicacionController extends Controller
             $fileName = Str::random(50) . "." . $fileExtension;
             $destinationPath = 'imagenes';
             $file->move($destinationPath, $fileName);
-    
+
             $publicacion = Publicacion::create([
                 'persona_id' => $request->persona_id,
                 'grupo_id' => $request->grupo_id,
@@ -96,19 +110,19 @@ class PublicacionController extends Controller
                 'archivo' => $fileName,
                 'tipo' => $request->tipo,
             ]);
-    
+
             if ($request->tipo === 'Evento') {
                 return app(EventoController::class)->alta($publicacion, $request);
             }
             if ($request->tipo === 'Review') {
                 return app(ReviewController::class)->alta($publicacion, $request);
             }
-    
+
         } catch (Exception $e) {
             $info = $this->errorModificarBD($e);
             return response()->json($info, 500);
         }
-    
+
         $info = $this->modificarBD($publicacion);
         return response()->json($info, 201);
     }
