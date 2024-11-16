@@ -127,6 +127,18 @@ class PublicacionController extends Controller
         return response()->json($info, 201);
     }
 
+    public function contarPublicaciones($personaId)
+    {
+        try {
+            $cantidad = Publicacion::where('persona_id', $personaId)->count();
+
+            return response()->json(['cantidad' => $cantidad], 200);
+        } catch (Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
+    }
+
+
     public function modificar(Request $request, $id)
     {
         $publicacion = publicacion::find($id);

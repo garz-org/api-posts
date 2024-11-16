@@ -15,6 +15,8 @@ Route::prefix('publicaciones')->group(function () {
     Route::get('/personas/{persona_id}', [PublicacionController::class, 'buscarPorPersona']);
 
     Route::post('/', [PublicacionController::class, 'alta']);
+    Route::get('/contar/{personaId}', [PublicacionController::class, 'contarPublicaciones']);
+
 
     Route::put('/{id}', [PublicacionController::class, 'modificar']);
     Route::patch('/{id}', [PublicacionController::class, 'semiModificar']);
